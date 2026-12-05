@@ -403,13 +403,13 @@ a:hover {
   flex-direction: column;
 }
 
-/* Hero Banner: Bright Red Gradient */
+/* Hero Banner: Solid Toyota Red */
 .hero-banner {
-  background: linear-gradient(90deg, #eb0a1e 0%, #f43f5e 55%, #fb7185 100%);
+  background: var(--red);
   color: #ffffff;
   padding: 7px 16px;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(235, 10, 30, 0.2);
+  box-shadow: 0 2px 6px rgba(235, 10, 30, 0.18);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -706,9 +706,9 @@ a:hover {
 }
 
 .excel-table tr.group-row th {
-  background: linear-gradient(90deg, #eb0a1e 0%, #f43f5e 100%);
+  background: var(--red);
   color: #ffffff;
-  border-bottom: 1px solid #e11d48;
+  border-bottom: 1px solid var(--red-d);
   border-right: 1px solid rgba(255, 255, 255, 0.28);
   padding: 4px 8px;
   text-align: center;
