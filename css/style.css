@@ -383,7 +383,7 @@ a:hover {
 .analytics-top-row {
   display: flex;
   gap: 10px;
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 .analytics-main-col {
@@ -392,6 +392,12 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.analytics-main-col > section.card:last-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .pies-row-6 {
@@ -599,7 +605,8 @@ a:hover {
 
 #timeline-chart {
   width: 100%;
-  height: 175px;
+  flex: 1;
+  min-height: 175px;
 }
 
 /* Table Section */

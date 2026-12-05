@@ -777,6 +777,7 @@
     renderDonut('pie-gdwg', 'G-DWG', slicerFiltered, function (p) { return classify(p.dwgGPlan, p.dwgGActual); });
     renderDonut('pie-rddp', 'RDDP', rddpParts, function (p) { return classify(p.rddpPlan, p.rddpActual); });
     renderTimelineChart(slicerFiltered);
+    setTimeout(resizeAllCharts, 0);
 
     // Table Section
     var cols = sheet ? sheet.excelColumns : [];
