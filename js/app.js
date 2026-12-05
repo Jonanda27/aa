@@ -9,26 +9,26 @@
   ];
 
   var PALETTE = [
-    '#2563EB', '#EB0A1E', '#0EA5E9', '#F59E0B', '#10B981',
-    '#8B5CF6', '#F97316', '#EC4899', '#14B8A6', '#CBD5E1',
+    '#3B82F6', '#EC4899', '#10B981', '#F59E0B', '#8B5CF6',
+    '#06B6D4', '#F97316', '#EF4444', '#84CC16', '#D946EF',
   ];
   var FIXED_COLORS = {
-    New: '#2563EB',
-    SENT: '#0EA5E9',
-    Received: '#0EA5E9',
-    PREPARED: '#EB0A1E',
+    New: '#3B82F6',
+    SENT: '#06B6D4',
+    Received: '#06B6D4',
+    PREPARED: '#8B5CF6',
     REVISED: '#F59E0B',
     BUYER: '#F97316',
-    CHECK: '#F59E0B',
-    'T-DWG': '#2563EB',
-    'DMC Drawing': '#2563EB',
-    'Toyota DRW': '#2563EB',
-    RDDP: '#EB0A1E',
-    Actual: '#10B981',
-    'Plan / CO': '#0EA5E9',
-    'FLAG 2': '#8B5CF6',
-    DISUSE: '#EB0A1E',
-    'Kosong (-)': '#CBD5E1',
+    CHECK: '#EAB308',
+    'T-DWG': '#10B981',
+    'DMC Drawing': '#10B981',
+    'Toyota DRW': '#10B981',
+    RDDP: '#EC4899',
+    Actual: '#6366F1',
+    'Plan / CO': '#14B8A6',
+    'FLAG 2': '#0EA5E9',
+    DISUSE: '#EF4444',
+    'Kosong (-)': '#FB923C',
   };
   var LIGHT_COLORS = { '#F59E0B': 1, '#EAB308': 1, '#84CC16': 1, '#FB923C': 1 };
 
