@@ -383,6 +383,26 @@ a:hover {
   gap: 8px;
 }
 
+.analytics-top-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.analytics-main-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.analytics-main-col > section.card:last-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 /* Hero Banner: Deep Navy -> Toyota Red */
 .hero-banner {
   background: linear-gradient(90deg, #0f172a 0%, #1e293b 62%, #eb0a1e 100%);
@@ -411,107 +431,69 @@ a:hover {
   white-space: nowrap;
 }
 
-/* Horizontal Compact Filter Bar */
-.filter-bar {
+/* Right Slicers Panel */
+.slicers-panel {
+  width: 235px;
+  flex-shrink: 0;
   background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
-  padding: 6px 10px;
+  padding: 10px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  flex-direction: column;
+  gap: 7px;
 }
 
-.filter-pills-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.filter-bar-label {
+.slicers-heading {
   font-size: 11px;
   font-weight: 800;
   color: var(--navy);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  margin-right: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
-.filter-dd-wrap {
-  position: relative;
-}
-
-.filter-dd-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--navy-2);
+.slicer-card {
   background: #f8fafc;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #e2e8f0;
   border-radius: 6px;
-  cursor: pointer;
-}
-.filter-dd-btn:hover {
-  background: #f1f5f9;
-  border-color: #94a3b8;
-}
-.filter-dd-btn.active {
-  background: var(--red-l);
-  border-color: var(--red);
-  color: var(--red-d);
-}
-
-.filter-dd-popover {
-  position: absolute;
-  left: 0;
-  top: calc(100% + 4px);
-  width: 230px;
-  background: #ffffff;
-  border: 1px solid #94a3b8;
-  border-radius: 8px;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
-  z-index: 45;
+  flex-shrink: 0;
   overflow: hidden;
 }
 
-.filter-dd-head {
-  padding: 7px 10px;
+.slicer-header {
+  padding: 6px 9px;
   background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--navy);
+  cursor: pointer;
 }
 
-.filter-dd-list {
-  max-height: 200px;
-  overflow-y: auto;
+.slicer-title-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--navy);
+  min-width: 0;
+}
+
+.slicer-body {
   padding: 6px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+
+.slicer-list {
+  max-height: 165px;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.filter-summary-pills {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 11px;
-  color: var(--muted);
-  margin-left: auto;
-}
-.filter-summary-pills strong {
-  color: var(--navy);
 }
 
 .slicer-option {
@@ -940,6 +922,24 @@ a:hover {
 @media (max-width: 1120px) {
   .pies-row-6 {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .analytics-top-row {
+    flex-direction: column;
+  }
+  .analytics-main-col {
+    width: 100%;
+  }
+  .slicers-panel {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    align-items: start;
+  }
+  .slicers-heading {
+    grid-column: 1 / -1;
   }
 }
 
