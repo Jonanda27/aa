@@ -68,6 +68,9 @@
     selectedPart: null,
     historyOpen: false,
     chartInstance: null,
+    timelineInstance: null,
+    donutToolingInstance: null,
+    donutStatusInstance: null,
   };
 
   function escHtml(str) {
@@ -433,6 +436,247 @@
     });
   }
 
+  function renderKpiCards(parts) {
+    var kpiEl = document.getElementById('kpi-grid');
+    if (!kpiEl) return;
+    var classify = window.SPTTParser.classifyDrawingStage;
+    var total = parts.length;
+    var pct = function (n) {
+      return total ? ((n / total) * 100).toFixed(1) + '%' : '0%';
+    };
+
+    var newCount = parts.filter(function (p) { return p.status === 'New'; }).length;
+    var sentCount = parts.filter(function (p) { return p.toolingOrder === 'SENT' || p.toolingOrder === 'Received'; }).length;
+    var prepCount = parts.filter(function (p) { return p.toolingOrder === 'PREPARED'; }).length;
+    var tdwgCount = parts.filter(function (p) { return p.drawingType === 'T-DWG'; }).length;
+    var rddpCount = parts.filter(function (p) { return p.drawingType.toUpperCase().indexOf('RDDP') !== -1; }).length;
+    var fActualCount = parts.filter(function (p) { return classify(p.dwgFPlan, p.dwgFActual) === 'Actual'; }).length;
+    var attentionCount = parts.filter(function (p) { return p.status === 'DISUSE' || p.status === 'CHECK'; }).length;
+
+    var cards = [
+      { cls: 'kpi-purple', label: 'Total Part', val: total, sub: '100% data terfilter', cat: '', ser: '' },
+      { cls: 'kpi-purple', label: 'STATUS: New', val: newCount, sub: pct(newCount) + ' dari total', cat: 'STATUS PART', ser: 'New' },
+      { cls: 'kpi-blue', label: 'TOOLING: SENT', val: sentCount, sub: pct(sentCount) + ' dari total', cat: 'TOOLING ORDER', ser: 'SENT' },
+      { cls: 'kpi-blue', label: 'TOOLING: PREPARED', val: prepCount, sub: pct(prepCount) + ' dari total', cat: 'TOOLING ORDER', ser: 'PREPARED' },
+      { cls: 'kpi-cyan', label: 'Drawing: T-DWG', val: tdwgCount, sub: pct(tdwgCount) + ' dari total', cat: 'Drawing Type', ser: 'T-DWG' },
+      { cls: 'kpi-cyan', label: 'Drawing: RDDP', val: rddpCount, sub: pct(rddpCount) + ' dari total', cat: 'Drawing Type', ser: 'RDDP' },
+      { cls: 'kpi-green', label: 'F-DWG Actual', val: fActualCount, sub: pct(fActualCount) + ' sudah rilis', cat: 'F-DWG', ser: 'Actual' },
+      { cls: 'kpi-green', label: 'DISUSE / CHECK', val: attentionCount, sub: pct(attentionCount) + ' perlu cek', cat: 'STATUS PART', ser: 'CHECK' },
+    ];
+
+    kpiEl.innerHTML = cards
+      .map(function (c) {
+        return (
+          '<div class="kpi-card ' +
+          c.cls +
+          '" data-kpi-cat="' +
+          escHtml(c.cat) +
+          '" data-kpi-ser="' +
+          escHtml(c.ser) +
+          '">' +
+          '<div class="kpi-label">' +
+          escHtml(c.label) +
+          '</div>' +
+          '<div class="kpi-value">' +
+          c.val +
+          '</div>' +
+          '<div class="kpi-sub">' +
+          escHtml(c.sub) +
+          '</div></div>'
+        );
+      })
+      .join('');
+
+    kpiEl.querySelectorAll('.kpi-card').forEach(function (el) {
+      el.onclick = function () {
+        var cat = el.getAttribute('data-kpi-cat');
+        var ser = el.getAttribute('data-kpi-ser');
+        if (!cat) {
+          state.chartFilter = null;
+        } else if (
+          state.chartFilter &&
+          state.chartFilter.category === cat &&
+          state.chartFilter.series === ser
+        ) {
+          state.chartFilter = null;
+        } else {
+          state.chartFilter = { category: cat, series: ser };
+        }
+        state.tablePage = 1;
+        render();
+      };
+    });
+  }
+
+  function renderDonut(elId, instanceKey, categoryName, parts, getter) {
+    var el = document.getElementById(elId);
+    if (!el || typeof echarts === 'undefined') return;
+    if (!state[instanceKey]) {
+      state[instanceKey] = echarts.init(el);
+    } else {
+      state[instanceKey].resize();
+    }
+
+    var map = {};
+    parts.forEach(function (p) {
+      var v = getter(p) || '(Blank)';
+      map[v] = (map[v] || 0) + 1;
+    });
+    var data = Object.keys(map)
+      .map(function (k, idx) {
+        return {
+          name: k,
+          value: map[k],
+          itemStyle: { color: getColor(k, idx) },
+        };
+      })
+      .sort(function (a, b) {
+        return b.value - a.value;
+      });
+
+    state[instanceKey].setOption(
+      {
+        tooltip: {
+          trigger: 'item',
+          formatter: '{b}: <strong>{c}</strong> ({d}%)',
+        },
+        series: [
+          {
+            name: categoryName,
+            type: 'pie',
+            radius: ['48%', '74%'],
+            center: ['50%', '50%'],
+            avoidLabelOverlap: true,
+            itemStyle: { borderColor: '#fff', borderWidth: 2 },
+            label: {
+              show: true,
+              fontSize: 11,
+              formatter: '{b}\n{c} ({d}%)',
+            },
+            data: data,
+          },
+        ],
+      },
+      true
+    );
+
+    state[instanceKey].off('click');
+    state[instanceKey].on('click', function (params) {
+      var ser = params.name;
+      if (
+        state.chartFilter &&
+        state.chartFilter.category === categoryName &&
+        state.chartFilter.series === ser
+      ) {
+        state.chartFilter = null;
+      } else {
+        state.chartFilter = { category: categoryName, series: ser };
+      }
+      state.tablePage = 1;
+      render();
+    });
+  }
+
+  function renderTimelineChart(parts) {
+    var el = document.getElementById('timeline-chart');
+    if (!el || typeof echarts === 'undefined') return;
+    if (!state.timelineInstance) {
+      state.timelineInstance = echarts.init(el);
+    } else {
+      state.timelineInstance.resize();
+    }
+
+    var monthMap = {};
+    function addDate(dateStr, seriesKey) {
+      if (!dateStr) return;
+      var dt = new Date(dateStr);
+      if (Number.isNaN(dt.getTime())) return;
+      var ym =
+        dt.getFullYear() +
+        '-' +
+        String(dt.getMonth() + 1).padStart(2, '0');
+      if (!monthMap[ym]) {
+        monthMap[ym] = {
+          label: dt.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+          f: 0,
+          g: 0,
+          h: 0,
+          rddp: 0,
+        };
+      }
+      monthMap[ym][seriesKey] += 1;
+    }
+
+    parts.forEach(function (p) {
+      addDate(p.dwgFActual || p.dwgFPlan, 'f');
+      addDate(p.dwgGActual || p.dwgGPlan, 'g');
+      addDate(p.dwgHActual || p.dwgHPlan, 'h');
+      addDate(p.rddpActual || p.rddpPlan, 'rddp');
+    });
+
+    var sortedKeys = Object.keys(monthMap).sort();
+    var labels = sortedKeys.map(function (k) { return monthMap[k].label; });
+
+    state.timelineInstance.setOption(
+      {
+        tooltip: { trigger: 'axis' },
+        legend: {
+          top: 0,
+          right: 8,
+          textStyle: { fontSize: 11 },
+        },
+        grid: { left: 40, right: 16, top: 30, bottom: 26 },
+        xAxis: {
+          type: 'category',
+          data: labels.length ? labels : ['Tidak ada tanggal'],
+          axisLabel: { fontSize: 11, color: '#64748b' },
+        },
+        yAxis: {
+          type: 'value',
+          minInterval: 1,
+          splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
+          axisLabel: { fontSize: 11, color: '#64748b' },
+        },
+        series: [
+          {
+            name: 'F-DWG',
+            type: 'line',
+            smooth: true,
+            symbolSize: 7,
+            itemStyle: { color: '#1d4ed8' },
+            areaStyle: { color: 'rgba(29,78,216,0.08)' },
+            data: sortedKeys.map(function (k) { return monthMap[k].f; }),
+          },
+          {
+            name: 'G-DWG',
+            type: 'line',
+            smooth: true,
+            symbolSize: 7,
+            itemStyle: { color: '#06b6d4' },
+            data: sortedKeys.map(function (k) { return monthMap[k].g; }),
+          },
+          {
+            name: 'H-DWG',
+            type: 'line',
+            smooth: true,
+            symbolSize: 7,
+            itemStyle: { color: '#8b5cf6' },
+            data: sortedKeys.map(function (k) { return monthMap[k].h; }),
+          },
+          {
+            name: 'RDDP',
+            type: 'line',
+            smooth: true,
+            symbolSize: 7,
+            itemStyle: { color: '#10b981' },
+            data: sortedKeys.map(function (k) { return monthMap[k].rddp; }),
+          },
+        ],
+      },
+      true
+    );
+  }
+
   function handleUploadFile(file) {
     if (!file) return;
     file.arrayBuffer().then(function (buffer) {
@@ -604,14 +848,12 @@
       a.classList.toggle('active', a.getAttribute('data-route') === state.activeRoute);
     });
 
-    var centerCanvas = document.getElementById('center-canvas');
-    var slicersEl = document.getElementById('slicers-panel');
+    var dashboardBody = document.getElementById('dashboard-body');
     var mainView = document.getElementById('main-view');
     var existingSoon = document.getElementById('soon-view');
 
     if (state.activeRoute !== 'overview') {
-      centerCanvas.style.display = 'none';
-      slicersEl.style.display = 'none';
+      dashboardBody.style.display = 'none';
       if (!existingSoon) {
         existingSoon = document.createElement('div');
         existingSoon.id = 'soon-view';
@@ -646,8 +888,7 @@
     }
 
     if (existingSoon) existingSoon.style.display = 'none';
-    centerCanvas.style.display = 'flex';
-    slicersEl.style.display = 'flex';
+    dashboardBody.style.display = 'flex';
 
     // Banner
     document.getElementById('hero-banner').innerHTML =
@@ -716,10 +957,14 @@
       activeBar.style.display = 'none';
     }
 
-    // Chart Title & Render
+    // KPI Cards + Chart Title + Charts
+    renderKpiCards(slicerFiltered);
     document.getElementById('chart-title').textContent =
       '① Overall status : Ringkasan Kolom Excel (' + slicerFiltered.length + ' Part)';
     renderChart(slicerFiltered);
+    renderTimelineChart(slicerFiltered);
+    renderDonut('donut-tooling', 'donutToolingInstance', 'TOOLING ORDER', slicerFiltered, function (p) { return p.toolingOrder; });
+    renderDonut('donut-status', 'donutStatusInstance', 'STATUS PART', slicerFiltered, function (p) { return p.status; });
 
     // Table Section
     var cols = sheet ? sheet.excelColumns : [];
@@ -1111,6 +1356,9 @@
         render();
         setTimeout(function () {
           if (state.chartInstance) state.chartInstance.resize();
+          if (state.timelineInstance) state.timelineInstance.resize();
+          if (state.donutToolingInstance) state.donutToolingInstance.resize();
+          if (state.donutStatusInstance) state.donutStatusInstance.resize();
         }, 220);
       };
     }

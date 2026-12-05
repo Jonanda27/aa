@@ -61,22 +61,63 @@
         </header>
 
         <main class="main-content" id="main-view">
-          <div class="center-canvas" id="center-canvas">
-            <div id="hero-banner" class="hero-banner"></div>
-            <div id="active-filters-bar" class="active-filters-bar" style="display:none"></div>
+          <div class="dashboard-body" id="dashboard-body">
+            <!-- Top Row: Analytics Grid (Left + Middle) & Filter Panel (Right) -->
+            <div class="analytics-top-row">
+              <div class="analytics-main-col">
+                <div id="hero-banner" class="hero-banner"></div>
+                <div id="active-filters-bar" class="active-filters-bar" style="display:none"></div>
 
-            <section class="card">
-              <div class="card-header">
-                <h2 id="chart-title" class="card-title">① Overall status : Ringkasan Kolom Excel</h2>
-                <div id="chart-legend" class="chart-legend"></div>
+                <!-- 2-Column Analytics Split (KPI + Charts Left | 2 Donuts Middle) -->
+                <div class="analytics-split">
+                  <div class="analytics-left">
+                    <!-- 8 Real-Data KPI Cards (4x2) -->
+                    <div id="kpi-grid" class="kpi-grid"></div>
+
+                    <!-- Overall Status Stacked Column Chart -->
+                    <section class="card">
+                      <div class="card-header">
+                        <h2 id="chart-title" class="card-title">① Overall status : Ringkasan Kolom Excel</h2>
+                        <div id="chart-legend" class="chart-legend"></div>
+                      </div>
+                      <div id="overall-chart"></div>
+                    </section>
+
+                    <!-- Drawing Schedule Trend Line Chart (100% Real Excel Dates) -->
+                    <section class="card">
+                      <div class="card-header">
+                        <h2 class="card-title">② Jadwal Rilis Drawing (F / G / H-DWG & RDDP per Bulan)</h2>
+                        <span class="muted-note">Berdasarkan tanggal aktual & plan di Excel</span>
+                      </div>
+                      <div id="timeline-chart"></div>
+                    </section>
+                  </div>
+
+                  <div class="analytics-mid">
+                    <section class="card donut-card">
+                      <div class="card-header">
+                        <h2 class="card-title">TOOLING ORDER</h2>
+                      </div>
+                      <div id="donut-tooling" class="donut-box"></div>
+                    </section>
+
+                    <section class="card donut-card">
+                      <div class="card-header">
+                        <h2 class="card-title">STATUS PART & Drawing Type</h2>
+                      </div>
+                      <div id="donut-status" class="donut-box"></div>
+                    </section>
+                  </div>
+                </div>
               </div>
-              <div id="overall-chart"></div>
-            </section>
 
+              <!-- Right Slicers Panel -->
+              <aside id="slicers-panel" class="slicers-panel"></aside>
+            </div>
+
+            <!-- Full-Width Bottom Excel List Table -->
             <section id="table-section" class="card"></section>
           </div>
-
-          <aside id="slicers-panel" class="slicers-panel"></aside>
         </main>
       </div>
     </div>
