@@ -67,10 +67,7 @@
     showConcerns: true,
     selectedPart: null,
     historyOpen: false,
-    chartInstance: null,
-    timelineInstance: null,
-    donutToolingInstance: null,
-    donutStatusInstance: null,
+    charts: {},
   };
 
   function escHtml(str) {
@@ -249,213 +246,28 @@
     return buckets;
   }
 
-  function renderChart(slicerFilteredParts) {
-    var container = document.getElementById('overall-chart');
-    var legendEl = document.getElementById('chart-legend');
-    if (!container || typeof echarts === 'undefined') return;
-
-    var buckets = buildChartBuckets(slicerFilteredParts);
-    var legendMap = {};
-    var legendItems = [];
-    buckets.forEach(function (b) {
-      b.segments.forEach(function (s) {
-        if (!legendMap[s.name]) {
-          legendMap[s.name] = s.color;
-          legendItems.push({ name: s.name, color: s.color });
-        }
-      });
-    });
-
-    if (legendEl) {
-      legendEl.innerHTML = legendItems
-        .map(function (item) {
-          return (
-            '<span class="legend-item"><span class="legend-dot" style="background:' +
-            item.color +
-            '"></span>' +
-            escHtml(item.name) +
-            '</span>'
-          );
-        })
-        .join('');
-    }
-
-    if (!state.chartInstance) {
-      state.chartInstance = echarts.init(container);
-      window.addEventListener('resize', function () {
-        if (state.chartInstance) state.chartInstance.resize();
-      });
+  function getOrInitChart(id) {
+    var el = document.getElementById(id);
+    if (!el || typeof echarts === 'undefined') return null;
+    if (!state.charts[id]) {
+      state.charts[id] = echarts.init(el);
     } else {
-      state.chartInstance.resize();
+      state.charts[id].resize();
     }
+    return state.charts[id];
+  }
 
-    var categories = buckets.map(function (b) { return b.category; });
-    var maxTotal = Math.max.apply(
-      null,
-      [1].concat(
-        buckets.map(function (b) {
-          return b.segments.reduce(function (acc, x) { return acc + x.count; }, 0);
-        })
-      )
-    );
-
-    var series = legendItems.map(function (item) {
-      return {
-        name: item.name,
-        type: 'bar',
-        stack: 'total',
-        barWidth: 34,
-        itemStyle: {
-          color: item.color,
-          borderColor: '#1F2937',
-          borderWidth: 1,
-        },
-        label: {
-          show: true,
-          position: 'inside',
-          fontSize: 11,
-          fontWeight: 600,
-          color: LIGHT_COLORS[item.color] ? '#0F172A' : '#FFFFFF',
-          formatter: function (params) {
-            var val = Number(params.value || 0);
-            return val >= Math.max(1, maxTotal * 0.04) ? String(val) : '';
-          },
-        },
-        data: buckets.map(function (b) {
-          var seg = b.segments.find(function (s) { return s.name === item.name; });
-          var count = seg ? seg.count : 0;
-          var dimmed =
-            state.chartFilter &&
-            !(
-              state.chartFilter.category === b.category &&
-              state.chartFilter.series === item.name
-            );
-          return {
-            value: count,
-            itemStyle: { opacity: dimmed ? 0.3 : 1 },
-          };
-        }),
-      };
-    });
-
-    series.push({
-      name: '__total__',
-      type: 'bar',
-      stack: 'total',
-      barWidth: 34,
-      silent: true,
-      tooltip: { show: false },
-      itemStyle: { color: 'transparent', borderWidth: 0 },
-      label: {
-        show: true,
-        position: 'top',
-        distance: 4,
-        fontSize: 11,
-        fontWeight: 700,
-        color: '#252423',
-        formatter: function (params) {
-          var b = buckets[params.dataIndex];
-          if (!b) return '';
-          return String(
-            b.segments.reduce(function (acc, s) { return acc + s.count; }, 0)
-          );
-        },
-      },
-      data: buckets.map(function () { return 0; }),
-    });
-
-    state.chartInstance.setOption(
-      {
-        animationDuration: 220,
-        tooltip: {
-          trigger: 'axis',
-          axisPointer: { type: 'shadow' },
-          formatter: function (params) {
-            var list = Array.isArray(params) ? params : [];
-            var valid = list.filter(function (p) {
-              return p.seriesName !== '__total__' && Number(p.value) > 0;
-            });
-            if (!valid.length) return '';
-            var lines = valid.map(function (p) {
-              return (
-                '<div style="display:flex;justify-content:space-between;gap:14px;"><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' +
-                p.color +
-                ';margin-right:6px;"></span>' +
-                escHtml(p.seriesName) +
-                '</span><strong>' +
-                p.value +
-                '</strong></div>'
-              );
-            });
-            return (
-              '<div style="font-size:12px;"><div style="font-weight:700;margin-bottom:4px;">' +
-              escHtml(valid[0].axisValue) +
-              '</div>' +
-              lines.join('') +
-              '</div>'
-            );
-          },
-        },
-        grid: { left: 42, right: 14, top: 28, bottom: 50 },
-        xAxis: {
-          type: 'category',
-          data: categories,
-          axisLine: { lineStyle: { color: '#D2D0CE' } },
-          axisTick: { show: false },
-          axisLabel: {
-            color: '#252423',
-            fontWeight: 600,
-            fontSize: 11,
-            interval: 0,
-            lineHeight: 14,
-            formatter: function (val) {
-              if (val === 'STATUS PART') return 'STATUS\nPART';
-              if (val === 'TOOLING ORDER') return 'TOOLING\nORDER';
-              if (val === 'Drawing Type') return 'Drawing\nType';
-              return val;
-            },
-          },
-        },
-        yAxis: {
-          type: 'value',
-          minInterval: 1,
-          max: Math.ceil(maxTotal * 1.15),
-          splitLine: { lineStyle: { color: '#F3F2F1', type: 'dashed' } },
-          axisLabel: { color: '#605E5C', fontSize: 11 },
-        },
-        series: series,
-      },
-      true
-    );
-
-    state.chartInstance.off('click');
-    state.chartInstance.on('click', function (params) {
-      if (!params.seriesName || params.seriesName === '__total__') return;
-      if (Number(params.value || 0) <= 0) return;
-      var cat = params.name || '';
-      var ser = params.seriesName;
-      if (
-        state.chartFilter &&
-        state.chartFilter.category === cat &&
-        state.chartFilter.series === ser
-      ) {
-        state.chartFilter = null;
-      } else {
-        state.chartFilter = { category: cat, series: ser };
-      }
-      state.tablePage = 1;
-      render();
+  function resizeAllCharts() {
+    Object.keys(state.charts).forEach(function (id) {
+      if (state.charts[id]) state.charts[id].resize();
     });
   }
 
-  function renderDonut(elId, instanceKey, categoryName, parts, getter) {
-    var el = document.getElementById(elId);
-    if (!el || typeof echarts === 'undefined') return;
-    if (!state[instanceKey]) {
-      state[instanceKey] = echarts.init(el);
-    } else {
-      state[instanceKey].resize();
-    }
+  window.addEventListener('resize', resizeAllCharts);
+
+  function renderDonut(elId, categoryName, parts, getter) {
+    var chart = getOrInitChart(elId);
+    if (!chart) return;
 
     var map = {};
     parts.forEach(function (p) {
@@ -464,38 +276,47 @@
     });
     var data = Object.keys(map)
       .map(function (k, idx) {
+        var dimmed =
+          state.chartFilter &&
+          state.chartFilter.category === categoryName &&
+          state.chartFilter.series !== k;
         return {
           name: k,
           value: map[k],
-          itemStyle: { color: getColor(k, idx) },
+          itemStyle: {
+            color: getColor(k, idx),
+            opacity: dimmed ? 0.3 : 1,
+          },
         };
       })
       .sort(function (a, b) {
         return b.value - a.value;
       });
 
-    state[instanceKey].setOption(
+    chart.setOption(
       {
         title: {
           text: String(parts.length),
           subtext: 'Parts',
           left: 'center',
-          top: '31%',
-          itemGap: 2,
-          textStyle: { fontSize: 20, fontWeight: 800, color: '#111418' },
-          subtextStyle: { fontSize: 11, color: '#5f6670' },
+          top: '27%',
+          itemGap: 1,
+          textStyle: { fontSize: 16, fontWeight: 800, color: '#111418' },
+          subtextStyle: { fontSize: 10, color: '#5f6670' },
         },
         tooltip: {
           trigger: 'item',
           formatter: '{b}: <strong>{c}</strong> ({d}%)',
         },
         legend: {
+          type: 'scroll',
           bottom: 0,
           left: 'center',
-          itemWidth: 10,
-          itemHeight: 10,
-          itemGap: 8,
-          textStyle: { fontSize: 11, color: '#323130' },
+          itemWidth: 8,
+          itemHeight: 8,
+          itemGap: 6,
+          pageIconSize: 10,
+          textStyle: { fontSize: 10, color: '#323130' },
           formatter: function (name) {
             var found = data.find(function (d) { return d.name === name; });
             return found ? name + ' (' + found.value + ')' : name;
@@ -505,10 +326,10 @@
           {
             name: categoryName,
             type: 'pie',
-            radius: ['42%', '65%'],
-            center: ['50%', '39%'],
+            radius: ['42%', '67%'],
+            center: ['50%', '37%'],
             avoidLabelOverlap: true,
-            itemStyle: { borderColor: '#fff', borderWidth: 2 },
+            itemStyle: { borderColor: '#fff', borderWidth: 1.5 },
             label: { show: false },
             labelLine: { show: false },
             data: data,
@@ -518,8 +339,8 @@
       true
     );
 
-    state[instanceKey].off('click');
-    state[instanceKey].on('click', function (params) {
+    chart.off('click');
+    chart.on('click', function (params) {
       var ser = params.name;
       if (
         state.chartFilter &&
@@ -536,13 +357,8 @@
   }
 
   function renderTimelineChart(parts) {
-    var el = document.getElementById('timeline-chart');
-    if (!el || typeof echarts === 'undefined') return;
-    if (!state.timelineInstance) {
-      state.timelineInstance = echarts.init(el);
-    } else {
-      state.timelineInstance.resize();
-    }
+    var chart = getOrInitChart('timeline-chart');
+    if (!chart) return;
 
     var monthMap = {};
     function addDate(dateStr, seriesKey) {
@@ -575,7 +391,7 @@
     var sortedKeys = Object.keys(monthMap).sort();
     var labels = sortedKeys.map(function (k) { return monthMap[k].label; });
 
-    state.timelineInstance.setOption(
+    chart.setOption(
       {
         tooltip: { trigger: 'axis' },
         legend: {
@@ -916,13 +732,20 @@
       activeBar.style.display = 'none';
     }
 
-    // Chart Title + Pure Chart Visualizations
-    document.getElementById('chart-title').textContent =
-      '① Overall status : Ringkasan Kolom Excel (' + slicerFiltered.length + ' Part)';
-    renderChart(slicerFiltered);
+    // Render all 6 Pie/Donut Charts + Line Chart above the fold
+    var classify = window.SPTTParser.classifyDrawingStage;
+    var hasAnyDrawingType = slicerFiltered.some(function (p) { return p.drawingType !== '-'; });
+    var rddpParts = hasAnyDrawingType
+      ? slicerFiltered.filter(function (p) { return p.drawingType.toUpperCase().indexOf('RDDP') !== -1; })
+      : slicerFiltered;
+
+    renderDonut('pie-status', 'STATUS PART', slicerFiltered, function (p) { return p.status; });
+    renderDonut('pie-tooling', 'TOOLING ORDER', slicerFiltered, function (p) { return p.toolingOrder; });
+    renderDonut('pie-dwgtype', 'Drawing Type', slicerFiltered, function (p) { return p.drawingType; });
+    renderDonut('pie-fdwg', 'F-DWG', slicerFiltered, function (p) { return classify(p.dwgFPlan, p.dwgFActual); });
+    renderDonut('pie-gdwg', 'G-DWG', slicerFiltered, function (p) { return classify(p.dwgGPlan, p.dwgGActual); });
+    renderDonut('pie-rddp', 'RDDP', rddpParts, function (p) { return classify(p.rddpPlan, p.rddpActual); });
     renderTimelineChart(slicerFiltered);
-    renderDonut('donut-tooling', 'donutToolingInstance', 'TOOLING ORDER', slicerFiltered, function (p) { return p.toolingOrder; });
-    renderDonut('donut-status', 'donutStatusInstance', 'STATUS PART', slicerFiltered, function (p) { return p.status; });
 
     // Table Section
     var cols = sheet ? sheet.excelColumns : [];
@@ -1324,12 +1147,7 @@
       el.onclick = function () {
         state.sidebarMini = !state.sidebarMini;
         render();
-        setTimeout(function () {
-          if (state.chartInstance) state.chartInstance.resize();
-          if (state.timelineInstance) state.timelineInstance.resize();
-          if (state.donutToolingInstance) state.donutToolingInstance.resize();
-          if (state.donutStatusInstance) state.donutStatusInstance.resize();
-        }, 220);
+        setTimeout(resizeAllCharts, 220);
       };
     }
     document.querySelectorAll('#sidebar-nav a[data-route]').forEach(function (a) {

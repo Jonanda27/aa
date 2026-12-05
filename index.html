@@ -65,49 +65,66 @@
 
         <main class="main-content" id="main-view">
           <div class="dashboard-body" id="dashboard-body">
-            <!-- Top Row: Analytics Grid (Left + Middle) & Filter Panel (Right) -->
+            <!-- Top Row: All Pie Charts + Line Chart visible above the fold + Filter Panel -->
             <div class="analytics-top-row">
               <div class="analytics-main-col">
                 <div id="hero-banner" class="hero-banner"></div>
                 <div id="active-filters-bar" class="active-filters-bar" style="display:none"></div>
 
-                <!-- 2-Column Analytics Split (KPI + Charts Left | 2 Donuts Middle) -->
-                <div class="analytics-split">
-                  <div class="analytics-left">
-                    <!-- Overall Status Stacked Column Chart -->
-                    <section class="card">
-                      <div class="card-header">
-                        <h2 id="chart-title" class="card-title">① Overall status : Ringkasan Kolom Excel</h2>
-                        <div id="chart-legend" class="chart-legend"></div>
-                      </div>
-                      <div id="overall-chart"></div>
-                    </section>
+                <!-- Row 1: 4 Pie/Donut Charts Side-by-Side (No Scrolling Needed) -->
+                <div class="pies-row-4">
+                  <section class="card pie-card">
+                    <div class="card-header compact">
+                      <h2 class="card-title">STATUS PART</h2>
+                    </div>
+                    <div id="pie-status" class="pie-box"></div>
+                  </section>
 
-                    <!-- Drawing Schedule Trend Line Chart (100% Real Excel Dates) -->
-                    <section class="card">
-                      <div class="card-header">
-                        <h2 class="card-title">② Jadwal Rilis Drawing (F / G / H-DWG & RDDP per Bulan)</h2>
-                        <span class="muted-note">Berdasarkan tanggal aktual & plan di Excel</span>
-                      </div>
-                      <div id="timeline-chart"></div>
-                    </section>
-                  </div>
+                  <section class="card pie-card">
+                    <div class="card-header compact">
+                      <h2 class="card-title">TOOLING ORDER</h2>
+                    </div>
+                    <div id="pie-tooling" class="pie-box"></div>
+                  </section>
 
-                  <div class="analytics-mid">
-                    <section class="card donut-card">
-                      <div class="card-header">
-                        <h2 class="card-title">TOOLING ORDER</h2>
-                      </div>
-                      <div id="donut-tooling" class="donut-box"></div>
-                    </section>
+                  <section class="card pie-card">
+                    <div class="card-header compact">
+                      <h2 class="card-title">Drawing Type</h2>
+                    </div>
+                    <div id="pie-dwgtype" class="pie-box"></div>
+                  </section>
 
-                    <section class="card donut-card">
-                      <div class="card-header">
-                        <h2 class="card-title">STATUS PART & Drawing Type</h2>
-                      </div>
-                      <div id="donut-status" class="donut-box"></div>
-                    </section>
-                  </div>
+                  <section class="card pie-card">
+                    <div class="card-header compact">
+                      <h2 class="card-title">F-DWG</h2>
+                    </div>
+                    <div id="pie-fdwg" class="pie-box"></div>
+                  </section>
+                </div>
+
+                <!-- Row 2: Drawing Schedule Line Chart + 2 More Pie Charts (G-DWG & RDDP) -->
+                <div class="analytics-row-2">
+                  <section class="card">
+                    <div class="card-header compact">
+                      <h2 class="card-title">Jadwal Rilis Drawing (F / G / H-DWG &amp; RDDP per Bulan)</h2>
+                      <span class="muted-note">Tanggal aktual &amp; plan Excel</span>
+                    </div>
+                    <div id="timeline-chart"></div>
+                  </section>
+
+                  <section class="card pie-card">
+                    <div class="card-header compact">
+                      <h2 class="card-title">G-DWG</h2>
+                    </div>
+                    <div id="pie-gdwg" class="pie-box-sm"></div>
+                  </section>
+
+                  <section class="card pie-card">
+                    <div class="card-header compact">
+                      <h2 class="card-title">RDDP (Khusus 140 Part)</h2>
+                    </div>
+                    <div id="pie-rddp" class="pie-box-sm"></div>
+                  </section>
                 </div>
               </div>
 
