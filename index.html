@@ -3,18 +3,65 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SPTT Supplier Production Preparation — HTML Dashboard</title>
+    <title>PE Digital Workspace — SPTT Project Management</title>
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <div class="app-shell">
-      <header id="top-toolbar" class="top-toolbar"></header>
+    <div class="shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="logo">
+          <div class="wm"><b>TOYOTA</b><span>INDONESIA</span></div>
+          <button class="collapse" id="collapse" aria-label="Collapse menu" title="Lipat / Buka Sidebar">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+        </div>
+        <div class="navlabel">FEATURES</div>
+        <nav class="nav" id="sidebar-nav">
+          <a href="#/overview" data-route="overview" class="active">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+              <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+              <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+            </svg>
+            <span>Overview</span>
+          </a>
+          <a href="#/submission" data-route="submission">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 3L10 14"/>
+              <path d="M21 3l-7 18-4-7-7-4z"/>
+            </svg>
+            <span>Supplier Submission</span>
+            <em class="soon">Soon</em>
+          </a>
+          <a href="#/riskmap" data-route="riskmap">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/>
+              <path d="M9 4v14M15 6v14"/>
+            </svg>
+            <span>Risk Map Maker</span>
+            <em class="soon">Soon</em>
+          </a>
+        </nav>
+      </aside>
 
-      <div class="workspace">
-        <aside id="pages-sidebar" class="pages-sidebar"></aside>
+      <div class="main">
+        <header class="topbar" id="topbar">
+          <h1>PE Digital Workspace<small>SPTT Project Management</small></h1>
+          <div class="topbar-right">
+            <div class="topbar-actions" id="topbar-actions"></div>
+            <div class="user">
+              <span class="avatar">PE</span>
+              <div>
+                <b>PE Admin</b>
+                <small>Purchasing Engineering</small>
+              </div>
+            </div>
+          </div>
+        </header>
 
-        <main class="main-content">
-          <div class="center-canvas">
+        <main class="main-content" id="main-view">
+          <div class="center-canvas" id="center-canvas">
             <div id="hero-banner" class="hero-banner"></div>
             <div id="active-filters-bar" class="active-filters-bar" style="display:none"></div>
 

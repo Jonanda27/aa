@@ -36,8 +36,9 @@
     history: [],
     activeEntryId: null,
     activeSheetName: '',
+    activeRoute: 'overview',
     activePage: '1a',
-    sidebarCollapsed: false,
+    sidebarMini: false,
     slicerCollapsed: {
       status: true,
       toolingOrder: true,
@@ -555,8 +556,8 @@
       state.chartFilter ||
       Object.keys(state.columnFilters).length;
 
-    // Toolbar
-    var toolbarEl = document.getElementById('top-toolbar');
+    // Topbar Actions (inside PE Digital Workspace navbar)
+    var actionsEl = document.getElementById('topbar-actions');
     var sheetOpts = entry
       ? entry.sheets
           .map(function (s) {
@@ -571,22 +572,19 @@
             );
           })
           .join('')
-      : '';
+        : '';
 
-    toolbarEl.innerHTML =
-      '<div class="toolbar-left">' +
-      '<div class="brand-title"><span>📊</span><span>SPTT Analytics</span></div>' +
-      '<span class="divider">|</span>' +
-      '<span class="active-filename" title="' + escHtml(entry ? entry.fileName : '') + '">' +
+    actionsEl.innerHTML =
+      '<span class="active-file-pill" title="' +
+      escHtml(entry ? entry.fileName : '') +
+      '">📄 ' +
       escHtml(entry ? entry.fileName : '-') +
       '</span>' +
       (entry && entry.sheets.length > 1
-        ? '<div class="sheet-select-wrap"><span>Sheet:</span><select id="sheet-select" class="sheet-select">' +
+        ? '<select id="sheet-select" class="sheet-select" title="Pilih Sheet">' +
           sheetOpts +
-          '</select></div>'
+          '</select>'
         : '') +
-      '</div>' +
-      '<div class="toolbar-actions">' +
       (hasAnyFilter
         ? '<button id="btn-reset-all" class="btn btn-danger-soft">↺ Reset Filter</button>'
         : '') +
@@ -595,39 +593,67 @@
       state.history.length +
       '</span></button>' +
       '<input id="file-upload-input" type="file" accept=".xls,.xlsx,.xlsm" style="display:none" />' +
-      '<button id="btn-upload-excel" class="btn btn-primary">⬆ Upload Excel</button>' +
-      '</div>';
+      '<button id="btn-upload-excel" class="btn btn-primary">⬆ Upload Excel</button>';
 
-    // Left Pages Sidebar
-    var sidebarEl = document.getElementById('pages-sidebar');
-    if (state.sidebarCollapsed) {
-      sidebarEl.className = 'pages-sidebar collapsed';
-      sidebarEl.innerHTML =
-        '<button id="btn-toggle-sidebar" class="icon-btn" title="Expand Pages">»</button>';
-    } else {
-      sidebarEl.className = 'pages-sidebar';
-      sidebarEl.innerHTML =
-        '<div class="pages-header"><span>Pages</span><button id="btn-toggle-sidebar" class="icon-btn" title="Collapse Pages">«</button></div>' +
-        '<nav class="pages-nav">' +
-        PAGES.map(function (pg) {
-          return (
-            '<button class="page-item ' +
-            (pg.id === state.activePage ? 'active' : '') +
-            '" data-page="' +
-            pg.id +
-            '">' +
-            escHtml(pg.label) +
-            '</button>'
-          );
-        }).join('') +
-        '</nav>';
+    // Sidebar active state & mini mode
+    var sidebarEl = document.getElementById('sidebar');
+    if (sidebarEl) {
+      sidebarEl.classList.toggle('mini', state.sidebarMini);
     }
+    document.querySelectorAll('#sidebar-nav a[data-route]').forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('data-route') === state.activeRoute);
+    });
+
+    var centerCanvas = document.getElementById('center-canvas');
+    var slicersEl = document.getElementById('slicers-panel');
+    var mainView = document.getElementById('main-view');
+    var existingSoon = document.getElementById('soon-view');
+
+    if (state.activeRoute !== 'overview') {
+      centerCanvas.style.display = 'none';
+      slicersEl.style.display = 'none';
+      if (!existingSoon) {
+        existingSoon = document.createElement('div');
+        existingSoon.id = 'soon-view';
+        existingSoon.style.width = '100%';
+        mainView.appendChild(existingSoon);
+      }
+      var soonTitle =
+        state.activeRoute === 'submission'
+          ? 'Supplier Submission'
+          : 'Risk Map Maker';
+      existingSoon.style.display = 'block';
+      existingSoon.innerHTML =
+        '<div class="soonpage">' +
+        '<div style="font-size:44px;">🚧</div>' +
+        '<h2>' +
+        soonTitle +
+        ' <span style="font-size:13px;background:#fff3dc;color:#a45c00;padding:3px 10px;border-radius:999px;vertical-align:middle;">Coming Soon</span></h2>' +
+        '<p>Fitur <strong>' +
+        soonTitle +
+        '</strong> sedang dalam tahap pengembangan di PE Digital Workspace.</p>' +
+        '<button id="btn-back-overview" class="btn btn-primary">← Kembali ke Overview</button>' +
+        '</div>';
+      var backBtn = document.getElementById('btn-back-overview');
+      if (backBtn) {
+        backBtn.onclick = function () {
+          state.activeRoute = 'overview';
+          render();
+        };
+      }
+      bindEvents(tableRows, sheet);
+      return;
+    }
+
+    if (existingSoon) existingSoon.style.display = 'none';
+    centerCanvas.style.display = 'flex';
+    slicersEl.style.display = 'flex';
 
     // Banner
     document.getElementById('hero-banner').innerHTML =
-      '<h1>' +
+      '<h2>' +
       escHtml(sheet ? sheet.modelName : 'D91N') +
-      ' Supplier Production Preparation</h1>' +
+      ' Supplier Production Preparation</h2>' +
       '<span class="hero-total-pill">Total: ' +
       allParts.length +
       ' Parts</span>';
@@ -1079,12 +1105,19 @@
         if (e.target.files[0]) handleUploadFile(e.target.files[0]);
       };
     }
-    if ((el = document.getElementById('btn-toggle-sidebar'))) {
-      el.onclick = function () { state.sidebarCollapsed = !state.sidebarCollapsed; render(); };
+    if ((el = document.getElementById('collapse'))) {
+      el.onclick = function () {
+        state.sidebarMini = !state.sidebarMini;
+        render();
+        setTimeout(function () {
+          if (state.chartInstance) state.chartInstance.resize();
+        }, 220);
+      };
     }
-    document.querySelectorAll('[data-page]').forEach(function (btn) {
-      btn.onclick = function () {
-        state.activePage = btn.getAttribute('data-page');
+    document.querySelectorAll('#sidebar-nav a[data-route]').forEach(function (a) {
+      a.onclick = function (e) {
+        e.preventDefault();
+        state.activeRoute = a.getAttribute('data-route') || 'overview';
         render();
       };
     });
