@@ -967,20 +967,146 @@ a:hover {
   background: var(--red-l);
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1200px) {
   .pies-row-6 {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .analytics-top-row {
     flex-direction: column;
   }
   .slicers-panel {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    align-items: start;
+  }
+  .slicers-heading {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  .shell {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid #e3e5e9;
+  }
+  .sidebar.mini {
+    width: 100%;
+  }
+  .sidebar.mini .wm span,
+  .sidebar.mini .nav span,
+  .sidebar.mini .soon {
+    display: inline-block;
+  }
+  .sidebar.mini .wm b {
+    font-size: 20px;
+  }
+  .sidebar.mini .wm b::before {
+    content: none;
+  }
+  .sidebar-sticky {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 6px 12px;
+    gap: 8px;
+  }
+  .logo {
+    padding: 4px 0;
+    min-height: auto;
+  }
+  .wm b {
+    font-size: 20px;
+  }
+  .wm span {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+  .collapse,
+  .navlabel {
+    display: none;
+  }
+  .nav {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .nav a {
+    padding: 7px 10px;
+    margin-bottom: 0;
+    border-left: none;
+    border-bottom: 3px solid transparent;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .nav a.active {
+    border-left-color: transparent;
+    border-bottom-color: var(--red);
+  }
+  .topbar {
+    padding: 8px 12px;
+  }
+  .topbar h1 {
+    font-size: 17px;
+  }
+  .topbar h1 small {
+    display: none;
+  }
+  .topbar-right {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .user {
+    padding-left: 10px;
+  }
+  .main-content {
+    padding: 10px 10px 24px;
+  }
+  .hero-banner {
+    flex-wrap: wrap;
+    padding: 8px 12px;
+  }
+  .hero-banner h2 {
+    font-size: 14px;
   }
   .pies-row-6 {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .pie-box {
+    height: 118px;
+  }
+  #timeline-chart {
+    height: 165px;
+  }
+  .search-input {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .user {
+    display: none;
+  }
+  .active-file-pill {
+    max-width: 150px;
+  }
+  .slicers-panel {
+    grid-template-columns: 1fr;
+  }
+  .modal-grid {
+    grid-template-columns: 1fr;
   }
 }

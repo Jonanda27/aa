@@ -263,7 +263,11 @@
     });
   }
 
-  window.addEventListener('resize', resizeAllCharts);
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resizeAllCharts, 120);
+  });
 
   function renderDonut(elId, categoryName, parts, getter) {
     var chart = getOrInitChart(elId);
