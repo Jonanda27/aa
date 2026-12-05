@@ -299,9 +299,9 @@
           text: String(parts.length),
           subtext: 'Parts',
           left: 'center',
-          top: '34%',
+          top: '33%',
           itemGap: 1,
-          textStyle: { fontSize: 16, fontWeight: 800, color: '#111418' },
+          textStyle: { fontSize: 15, fontWeight: 800, color: '#111418' },
           subtextStyle: { fontSize: 10, color: '#5f6670' },
         },
         tooltip: {
@@ -312,7 +312,7 @@
           {
             name: categoryName,
             type: 'pie',
-            radius: ['50%', '78%'],
+            radius: ['52%', '84%'],
             center: ['50%', '50%'],
             avoidLabelOverlap: true,
             itemStyle: { borderColor: '#fff', borderWidth: 1.5 },
@@ -325,7 +325,7 @@
       true
     );
 
-    // Render crisp non-clipped HTML legend right below the donut canvas
+    // Show colored indicator ONLY when a slice on this donut is clicked
     var canvasEl = document.getElementById(elId);
     if (canvasEl && canvasEl.parentNode) {
       var legId = elId + '-legend';
@@ -333,51 +333,37 @@
       if (!legEl) {
         legEl = document.createElement('div');
         legEl.id = legId;
-        legEl.className = 'pie-legend-wrap';
+        legEl.style.textAlign = 'center';
         canvasEl.parentNode.appendChild(legEl);
       }
-      legEl.innerHTML = data
-        .slice(0, 6)
-        .map(function (d) {
-          var isAct =
-            state.chartFilter &&
-            state.chartFilter.category === categoryName &&
-            state.chartFilter.series === d.name;
-          return (
-            '<span class="pie-legend-item ' +
-            (isAct ? 'active' : '') +
-            '" data-leg-cat="' +
-            escHtml(categoryName) +
-            '" data-leg-ser="' +
-            escHtml(d.name) +
-            '">' +
-            '<span class="legend-dot" style="width:8px;height:8px;background:' +
-            d.itemStyle.color +
-            '"></span>' +
-            escHtml(d.name) +
-            ' <strong>(' +
-            d.value +
-            ')</strong></span>'
-          );
-        })
-        .join('') +
-        (data.length > 6
-          ? '<span style="color:#64748b;font-size:10px;">+' + (data.length - 6) + ' lainnya</span>'
-          : '');
+      var activeDatum =
+        state.chartFilter && state.chartFilter.category === categoryName
+          ? data.find(function (d) { return d.name === state.chartFilter.series; })
+          : null;
 
-      legEl.querySelectorAll('.pie-legend-item').forEach(function (item) {
-        item.onclick = function () {
-          var c = item.getAttribute('data-leg-cat');
-          var s = item.getAttribute('data-leg-ser');
-          if (state.chartFilter && state.chartFilter.category === c && state.chartFilter.series === s) {
-            state.chartFilter = null;
-          } else {
-            state.chartFilter = { category: c, series: s };
-          }
+      if (activeDatum) {
+        legEl.style.display = 'block';
+        legEl.innerHTML =
+          '<button type="button" class="pie-selected-badge" title="Klik untuk hapus filter">' +
+          '<span class="legend-dot" style="width:8px;height:8px;background:' +
+          activeDatum.itemStyle.color +
+          '"></span>' +
+          '<span>' +
+          escHtml(activeDatum.name) +
+          ' (' +
+          activeDatum.value +
+          ')</span>' +
+          '<span style="color:#64748b;">×</span>' +
+          '</button>';
+        legEl.querySelector('.pie-selected-badge').onclick = function () {
+          state.chartFilter = null;
           state.tablePage = 1;
           render();
         };
-      });
+      } else {
+        legEl.style.display = 'none';
+        legEl.innerHTML = '';
+      }
     }
 
     chart.off('click');

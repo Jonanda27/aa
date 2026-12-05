@@ -65,14 +65,13 @@
 
         <main class="main-content" id="main-view">
           <div class="dashboard-body" id="dashboard-body">
-            <!-- Top Row: All Pie Charts + Line Chart visible above the fold + Filter Panel -->
             <div class="analytics-top-row">
               <div class="analytics-main-col">
                 <div id="hero-banner" class="hero-banner"></div>
                 <div id="active-filters-bar" class="active-filters-bar" style="display:none"></div>
 
-                <!-- Row 1: 4 Pie/Donut Charts Side-by-Side (No Scrolling Needed) -->
-                <div class="pies-row-4">
+                <!-- Row 1: All 6 Pie/Donut Charts in 1 Compact Row -->
+                <div class="pies-row-6">
                   <section class="card pie-card">
                     <div class="card-header compact">
                       <h2 class="card-title">STATUS PART</h2>
@@ -100,32 +99,30 @@
                     </div>
                     <div id="pie-fdwg" class="pie-box"></div>
                   </section>
-                </div>
-
-                <!-- Row 2: Drawing Schedule Line Chart + 2 More Pie Charts (G-DWG & RDDP) -->
-                <div class="analytics-row-2">
-                  <section class="card">
-                    <div class="card-header compact">
-                      <h2 class="card-title">Jadwal Rilis Drawing (F / G / H-DWG &amp; RDDP per Bulan)</h2>
-                      <span class="muted-note">Tanggal aktual &amp; plan Excel</span>
-                    </div>
-                    <div id="timeline-chart"></div>
-                  </section>
 
                   <section class="card pie-card">
                     <div class="card-header compact">
                       <h2 class="card-title">G-DWG</h2>
                     </div>
-                    <div id="pie-gdwg" class="pie-box-sm"></div>
+                    <div id="pie-gdwg" class="pie-box"></div>
                   </section>
 
                   <section class="card pie-card">
                     <div class="card-header compact">
-                      <h2 class="card-title">RDDP (Khusus 140 Part)</h2>
+                      <h2 class="card-title">RDDP (140)</h2>
                     </div>
-                    <div id="pie-rddp" class="pie-box-sm"></div>
+                    <div id="pie-rddp" class="pie-box"></div>
                   </section>
                 </div>
+
+                <!-- Row 2: Drawing Schedule Line Chart (100% Real Excel Dates) -->
+                <section class="card">
+                  <div class="card-header compact">
+                    <h2 class="card-title">Jadwal Rilis Drawing (F / G / H-DWG &amp; RDDP per Bulan)</h2>
+                    <span class="muted-note">Tanggal aktual &amp; plan Excel</span>
+                  </div>
+                  <div id="timeline-chart"></div>
+                </section>
               </div>
 
               <!-- Right Slicers Panel -->

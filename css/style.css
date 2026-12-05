@@ -210,11 +210,11 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 20px;
+  gap: 10px;
+  padding: 6px 18px;
   background: #ffffff;
   border-bottom: 1px solid #e3e5e9;
-  min-height: 58px;
+  min-height: 52px;
   flex-wrap: wrap;
 }
 
@@ -367,9 +367,9 @@ a:hover {
   color: var(--ink);
 }
 
-/* Coupler-Style Compact Above-the-Fold Analytics Layout */
+/* Coupler-Style Compact 1-Screen Analytics Layout */
 .main-content {
-  padding: 12px 18px 32px;
+  padding: 10px 14px 28px;
   flex: 1;
   min-width: 0;
 }
@@ -377,12 +377,12 @@ a:hover {
 .dashboard-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .analytics-top-row {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: flex-start;
 }
 
@@ -391,38 +391,31 @@ a:hover {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
-.pies-row-4 {
+.pies-row-6 {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-}
-
-.analytics-row-2 {
-  display: grid;
-  grid-template-columns: 1.85fr 1fr 1fr;
-  gap: 10px;
-  align-items: stretch;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
 }
 
 /* Hero Banner */
 .hero-banner {
   background: linear-gradient(90deg, #10b981 0%, #06b6d4 50%, #0ea5e9 100%);
   color: #ffffff;
-  padding: 8px 16px;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(14, 165, 233, 0.18);
+  padding: 6px 14px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(14, 165, 233, 0.16);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .hero-banner h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -544,8 +537,8 @@ a:hover {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
-  padding: 10px 12px;
-  box-shadow: 0 1px 6px rgba(15, 23, 42, 0.04);
+  padding: 8px 10px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
 }
 
 .card-header {
@@ -554,70 +547,59 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .card-header.compact {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .card-title {
   margin: 0;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   color: #0f172a;
 }
 
 .muted-note {
-  font-size: 11px;
+  font-size: 10px;
   color: #64748b;
 }
 
 .pie-card {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+}
+
+.pie-card .card-header.compact {
+  justify-content: center;
 }
 
 .pie-box {
   width: 100%;
-  height: 145px;
+  height: 126px;
 }
 
-.pie-box-sm {
-  width: 100%;
-  height: 140px;
-}
-
-.pie-legend-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 3px 8px;
-  padding-top: 4px;
-  font-size: 10px;
-  color: #323130;
-}
-
-.pie-legend-item {
+.pie-selected-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  padding: 1px 4px;
-  border-radius: 3px;
-}
-.pie-legend-item:hover {
+  justify-content: center;
+  gap: 5px;
+  margin: 2px auto 0;
+  padding: 2px 8px;
+  border-radius: 999px;
   background: #f1f5f9;
-}
-.pie-legend-item.active {
-  background: #e0f2fe;
-  color: #0369a1;
+  border: 1px solid #cbd5e1;
+  font-size: 10px;
   font-weight: 700;
+  color: #0f172a;
+  cursor: pointer;
 }
 
 #timeline-chart {
   width: 100%;
-  height: 205px;
+  height: 175px;
 }
 
 /* Table Section */
@@ -985,23 +967,20 @@ a:hover {
   background: var(--red-l);
 }
 
-@media (max-width: 1380px) {
-  .pies-row-4 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .analytics-row-2 {
-    grid-template-columns: 1fr 1fr;
-  }
-  .analytics-row-2 > :first-child {
-    grid-column: 1 / -1;
+@media (max-width: 1120px) {
+  .pies-row-6 {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
-@media (max-width: 1060px) {
+@media (max-width: 900px) {
   .analytics-top-row {
     flex-direction: column;
   }
   .slicers-panel {
     width: 100%;
+  }
+  .pies-row-6 {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
