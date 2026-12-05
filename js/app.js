@@ -448,78 +448,6 @@
     });
   }
 
-  function renderKpiCards(parts) {
-    var kpiEl = document.getElementById('kpi-grid');
-    if (!kpiEl) return;
-    var classify = window.SPTTParser.classifyDrawingStage;
-    var total = parts.length;
-    var pct = function (n) {
-      return total ? ((n / total) * 100).toFixed(1) + '%' : '0%';
-    };
-
-    var newCount = parts.filter(function (p) { return p.status === 'New'; }).length;
-    var sentCount = parts.filter(function (p) { return p.toolingOrder === 'SENT' || p.toolingOrder === 'Received'; }).length;
-    var prepCount = parts.filter(function (p) { return p.toolingOrder === 'PREPARED'; }).length;
-    var tdwgCount = parts.filter(function (p) { return p.drawingType === 'T-DWG'; }).length;
-    var rddpCount = parts.filter(function (p) { return p.drawingType.toUpperCase().indexOf('RDDP') !== -1; }).length;
-    var fActualCount = parts.filter(function (p) { return classify(p.dwgFPlan, p.dwgFActual) === 'Actual'; }).length;
-    var attentionCount = parts.filter(function (p) { return p.status === 'DISUSE' || p.status === 'CHECK'; }).length;
-
-    var cards = [
-      { cls: 'kpi-purple', label: 'Total Part', val: total, sub: '100% data terfilter', cat: '', ser: '' },
-      { cls: 'kpi-purple', label: 'STATUS: New', val: newCount, sub: pct(newCount) + ' dari total', cat: 'STATUS PART', ser: 'New' },
-      { cls: 'kpi-blue', label: 'TOOLING: SENT', val: sentCount, sub: pct(sentCount) + ' dari total', cat: 'TOOLING ORDER', ser: 'SENT' },
-      { cls: 'kpi-blue', label: 'TOOLING: PREPARED', val: prepCount, sub: pct(prepCount) + ' dari total', cat: 'TOOLING ORDER', ser: 'PREPARED' },
-      { cls: 'kpi-cyan', label: 'Drawing: T-DWG', val: tdwgCount, sub: pct(tdwgCount) + ' dari total', cat: 'Drawing Type', ser: 'T-DWG' },
-      { cls: 'kpi-cyan', label: 'Drawing: RDDP', val: rddpCount, sub: pct(rddpCount) + ' dari total', cat: 'Drawing Type', ser: 'RDDP' },
-      { cls: 'kpi-green', label: 'F-DWG Actual', val: fActualCount, sub: pct(fActualCount) + ' sudah rilis', cat: 'F-DWG', ser: 'Actual' },
-      { cls: 'kpi-green', label: 'DISUSE / CHECK', val: attentionCount, sub: pct(attentionCount) + ' perlu cek', cat: 'STATUS PART', ser: 'CHECK' },
-    ];
-
-    kpiEl.innerHTML = cards
-      .map(function (c) {
-        return (
-          '<div class="kpi-card ' +
-          c.cls +
-          '" data-kpi-cat="' +
-          escHtml(c.cat) +
-          '" data-kpi-ser="' +
-          escHtml(c.ser) +
-          '">' +
-          '<div class="kpi-label">' +
-          escHtml(c.label) +
-          '</div>' +
-          '<div class="kpi-value">' +
-          c.val +
-          '</div>' +
-          '<div class="kpi-sub">' +
-          escHtml(c.sub) +
-          '</div></div>'
-        );
-      })
-      .join('');
-
-    kpiEl.querySelectorAll('.kpi-card').forEach(function (el) {
-      el.onclick = function () {
-        var cat = el.getAttribute('data-kpi-cat');
-        var ser = el.getAttribute('data-kpi-ser');
-        if (!cat) {
-          state.chartFilter = null;
-        } else if (
-          state.chartFilter &&
-          state.chartFilter.category === cat &&
-          state.chartFilter.series === ser
-        ) {
-          state.chartFilter = null;
-        } else {
-          state.chartFilter = { category: cat, series: ser };
-        }
-        state.tablePage = 1;
-        render();
-      };
-    });
-  }
-
   function renderDonut(elId, instanceKey, categoryName, parts, getter) {
     var el = document.getElementById(elId);
     if (!el || typeof echarts === 'undefined') return;
@@ -988,8 +916,7 @@
       activeBar.style.display = 'none';
     }
 
-    // KPI Cards + Chart Title + Charts
-    renderKpiCards(slicerFiltered);
+    // Chart Title + Pure Chart Visualizations
     document.getElementById('chart-title').textContent =
       '① Overall status : Ringkasan Kolom Excel (' + slicerFiltered.length + ' Part)';
     renderChart(slicerFiltered);
