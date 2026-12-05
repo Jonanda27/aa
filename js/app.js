@@ -299,7 +299,7 @@
           text: String(parts.length),
           subtext: 'Parts',
           left: 'center',
-          top: '27%',
+          top: '34%',
           itemGap: 1,
           textStyle: { fontSize: 16, fontWeight: 800, color: '#111418' },
           subtextStyle: { fontSize: 10, color: '#5f6670' },
@@ -308,26 +308,12 @@
           trigger: 'item',
           formatter: '{b}: <strong>{c}</strong> ({d}%)',
         },
-        legend: {
-          type: 'scroll',
-          bottom: 0,
-          left: 'center',
-          itemWidth: 8,
-          itemHeight: 8,
-          itemGap: 6,
-          pageIconSize: 10,
-          textStyle: { fontSize: 10, color: '#323130' },
-          formatter: function (name) {
-            var found = data.find(function (d) { return d.name === name; });
-            return found ? name + ' (' + found.value + ')' : name;
-          },
-        },
         series: [
           {
             name: categoryName,
             type: 'pie',
-            radius: ['42%', '67%'],
-            center: ['50%', '37%'],
+            radius: ['50%', '78%'],
+            center: ['50%', '50%'],
             avoidLabelOverlap: true,
             itemStyle: { borderColor: '#fff', borderWidth: 1.5 },
             label: { show: false },
@@ -338,6 +324,61 @@
       },
       true
     );
+
+    // Render crisp non-clipped HTML legend right below the donut canvas
+    var canvasEl = document.getElementById(elId);
+    if (canvasEl && canvasEl.parentNode) {
+      var legId = elId + '-legend';
+      var legEl = document.getElementById(legId);
+      if (!legEl) {
+        legEl = document.createElement('div');
+        legEl.id = legId;
+        legEl.className = 'pie-legend-wrap';
+        canvasEl.parentNode.appendChild(legEl);
+      }
+      legEl.innerHTML = data
+        .slice(0, 6)
+        .map(function (d) {
+          var isAct =
+            state.chartFilter &&
+            state.chartFilter.category === categoryName &&
+            state.chartFilter.series === d.name;
+          return (
+            '<span class="pie-legend-item ' +
+            (isAct ? 'active' : '') +
+            '" data-leg-cat="' +
+            escHtml(categoryName) +
+            '" data-leg-ser="' +
+            escHtml(d.name) +
+            '">' +
+            '<span class="legend-dot" style="width:8px;height:8px;background:' +
+            d.itemStyle.color +
+            '"></span>' +
+            escHtml(d.name) +
+            ' <strong>(' +
+            d.value +
+            ')</strong></span>'
+          );
+        })
+        .join('') +
+        (data.length > 6
+          ? '<span style="color:#64748b;font-size:10px;">+' + (data.length - 6) + ' lainnya</span>'
+          : '');
+
+      legEl.querySelectorAll('.pie-legend-item').forEach(function (item) {
+        item.onclick = function () {
+          var c = item.getAttribute('data-leg-cat');
+          var s = item.getAttribute('data-leg-ser');
+          if (state.chartFilter && state.chartFilter.category === c && state.chartFilter.series === s) {
+            state.chartFilter = null;
+          } else {
+            state.chartFilter = { category: c, series: s };
+          }
+          state.tablePage = 1;
+          render();
+        };
+      });
+    }
 
     chart.off('click');
     chart.on('click', function (params) {
