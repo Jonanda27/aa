@@ -9,26 +9,26 @@
   ];
 
   var PALETTE = [
-    '#3B82F6', '#EC4899', '#10B981', '#F59E0B', '#8B5CF6',
-    '#06B6D4', '#F97316', '#EF4444', '#84CC16', '#D946EF',
+    '#0F172A', '#EB0A1E', '#334155', '#64748B', '#94A3B8',
+    '#B91C1C', '#1E3A8A', '#475569', '#DC2626', '#CBD5E1',
   ];
   var FIXED_COLORS = {
-    New: '#3B82F6',
-    SENT: '#06B6D4',
-    Received: '#06B6D4',
-    PREPARED: '#8B5CF6',
-    REVISED: '#F59E0B',
-    BUYER: '#F97316',
-    CHECK: '#EAB308',
-    'T-DWG': '#10B981',
-    'DMC Drawing': '#10B981',
-    'Toyota DRW': '#10B981',
-    RDDP: '#EC4899',
-    Actual: '#6366F1',
-    'Plan / CO': '#14B8A6',
-    'FLAG 2': '#0EA5E9',
-    DISUSE: '#EF4444',
-    'Kosong (-)': '#FB923C',
+    New: '#0F172A',
+    SENT: '#1E293B',
+    Received: '#1E293B',
+    PREPARED: '#EB0A1E',
+    REVISED: '#B91C1C',
+    BUYER: '#64748B',
+    CHECK: '#94A3B8',
+    'T-DWG': '#0F172A',
+    'DMC Drawing': '#0F172A',
+    'Toyota DRW': '#0F172A',
+    RDDP: '#EB0A1E',
+    Actual: '#0F172A',
+    'Plan / CO': '#475569',
+    'FLAG 2': '#64748B',
+    DISUSE: '#DC2626',
+    'Kosong (-)': '#CBD5E1',
   };
   var LIGHT_COLORS = { '#F59E0B': 1, '#EAB308': 1, '#84CC16': 1, '#FB923C': 1 };
 
@@ -39,15 +39,7 @@
     activeRoute: 'overview',
     activePage: '1a',
     sidebarMini: false,
-    slicerCollapsed: {
-      status: true,
-      toolingOrder: true,
-      drawingType: true,
-      ag: true,
-      design: true,
-      specialist: true,
-      supplier: true,
-    },
+    openFilterDropdown: null,
     slicerSearch: {},
     filters: {
       status: [],
@@ -449,8 +441,8 @@
             type: 'line',
             smooth: 0.15,
             symbolSize: 7,
-            itemStyle: { color: '#1d4ed8' },
-            areaStyle: { color: 'rgba(29,78,216,0.08)' },
+            itemStyle: { color: '#EB0A1E' },
+            areaStyle: { color: 'rgba(235,10,30,0.08)' },
             data: sortedKeys.map(function (k) { return monthMap[k].f; }),
           },
           {
@@ -458,7 +450,7 @@
             type: 'line',
             smooth: 0.15,
             symbolSize: 7,
-            itemStyle: { color: '#06b6d4' },
+            itemStyle: { color: '#0F172A' },
             data: sortedKeys.map(function (k) { return monthMap[k].g; }),
           },
           {
@@ -466,7 +458,7 @@
             type: 'line',
             smooth: 0.15,
             symbolSize: 7,
-            itemStyle: { color: '#8b5cf6' },
+            itemStyle: { color: '#475569' },
             data: sortedKeys.map(function (k) { return monthMap[k].h; }),
           },
           {
@@ -474,7 +466,7 @@
             type: 'line',
             smooth: 0.15,
             symbolSize: 7,
-            itemStyle: { color: '#10b981' },
+            itemStyle: { color: '#94A3B8' },
             data: sortedKeys.map(function (k) { return monthMap[k].rddp; }),
           },
         ],
@@ -966,7 +958,7 @@
       '</tbody></table></div>' +
       paginationHtml;
 
-    // Right Slicers Panel
+    // Horizontal Compact Filter Bar (with dropdown popovers)
     var slicerDefs = [
       { key: 'status', title: 'STATUS', getter: function (p) { return p.status; }, searchable: true },
       { key: 'toolingOrder', title: 'TOOLING ORDER', getter: function (p) { return p.toolingOrder; }, searchable: false },
@@ -977,9 +969,14 @@
       { key: 'supplier', title: 'SUPPLIER', getter: function (p) { return p.supplierCode; }, searchable: true },
     ];
 
+    var uniqSup = buildSlicerOptions(slicerFiltered, function (p) { return p.supplierCode; }).length;
+    var uniqDes = buildSlicerOptions(slicerFiltered, function (p) { return p.designCode; }).filter(function (o) { return o.value !== '-'; }).length;
+    var uniqTrk = buildSlicerOptions(slicerFiltered, function (p) { return p.specialist; }).length;
+
     var slicersEl = document.getElementById('slicers-panel');
     slicersEl.innerHTML =
-      '<div class="slicers-heading">Filter Data</div>' +
+      '<div class="filter-pills-group">' +
+      '<span class="filter-bar-label">Filter:</span>' +
       slicerDefs
         .map(function (def) {
           var opts = buildSlicerOptions(filterParts(allParts, def.key), def.getter);
@@ -987,38 +984,48 @@
             return '';
           }
           var selected = state.filters[def.key];
-          var isCol = state.slicerCollapsed[def.key];
+          var isOpen = state.openFilterDropdown === def.key;
           var sq = (state.slicerSearch[def.key] || '').trim().toLowerCase();
           var visibleOpts = sq
             ? opts.filter(function (o) { return o.value.toLowerCase().indexOf(sq) !== -1; })
             : opts;
 
           return (
-            '<div class="slicer-card">' +
-            '<div class="slicer-header" data-toggle-slicer="' + def.key + '">' +
-            '<div class="slicer-title-row">' +
-            '<span>' + (isCol ? '▸' : '▾') + '</span>' +
-            '<span>' + escHtml(def.title) + '</span>' +
-            '<span style="font-weight:400;color:#605e5c;font-size:10px;">(' + opts.length + ')</span>' +
-            (selected.length ? '<span class="badge-count">' + selected.length + '</span>' : '') +
-            '</div>' +
-            (selected.length
-              ? '<button class="icon-btn" data-clear-slicer="' + def.key + '" title="Reset ' + escHtml(def.title) + '">✕</button>'
-              : '') +
-            '</div>' +
-            (isCol
-              ? ''
-              : '<div class="slicer-body">' +
+            '<div class="filter-dd-wrap">' +
+            '<button type="button" class="filter-dd-btn ' +
+            (selected.length ? 'active' : '') +
+            '" data-toggle-dd="' +
+            def.key +
+            '">' +
+            '<span>' +
+            escHtml(def.title) +
+            (selected.length ? ' (' + selected.length + ')' : '') +
+            '</span>' +
+            '<span>▾</span>' +
+            '</button>' +
+            (isOpen
+              ? '<div class="filter-dd-popover" data-dd-popover="1">' +
+                '<div class="filter-dd-head"><span>' +
+                escHtml(def.title) +
+                ' (' +
+                opts.length +
+                ')</span>' +
+                (selected.length
+                  ? '<button type="button" class="icon-btn" data-clear-slicer="' +
+                    def.key +
+                    '" style="color:#eb0a1e;font-size:11px;font-weight:700;">Clear</button>'
+                  : '') +
+                '</div>' +
                 (def.searchable && opts.length > 6
-                  ? '<input type="text" data-slicer-search="' +
+                  ? '<div style="padding:6px;border-bottom:1px solid #e2e8f0;"><input type="text" data-slicer-search="' +
                     def.key +
                     '" value="' +
                     escHtml(state.slicerSearch[def.key] || '') +
                     '" placeholder="Cari ' +
                     escHtml(def.title) +
-                    '..." style="width:100%;padding:4px 8px;margin-bottom:6px;font-size:11px;border:1px solid #cbd5e1;border-radius:2px;" />'
+                    '..." style="width:100%;padding:4px 8px;font-size:11px;border:1px solid #cbd5e1;border-radius:4px;" /></div>'
                   : '') +
-                '<div class="slicer-list">' +
+                '<div class="filter-dd-list">' +
                 visibleOpts
                   .map(function (o) {
                     var chk = selected.indexOf(o.value) !== -1;
@@ -1033,28 +1040,23 @@
                       (chk ? ' checked' : '') +
                       ' /><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
                       escHtml(o.value) +
-                      '</span></label><span style="font-size:11px;color:#605e5c;">' +
+                      '</span></label><span style="font-size:10px;color:#64748b;">' +
                       o.count +
                       '</span></div>'
                     );
                   })
                   .join('') +
-                '</div></div>') +
+                '</div></div>'
+              : '') +
             '</div>'
           );
         })
-        .join('');
-
-    var uniqSup = buildSlicerOptions(slicerFiltered, function (p) { return p.supplierCode; }).length;
-    var uniqDes = buildSlicerOptions(slicerFiltered, function (p) { return p.designCode; }).filter(function (o) { return o.value !== '-'; }).length;
-    var uniqTrk = buildSlicerOptions(slicerFiltered, function (p) { return p.specialist; }).length;
-    slicersEl.innerHTML +=
-      '<div style="margin-top:6px;padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;font-size:11px;color:#475569;display:grid;gap:4px;">' +
-      '<div style="font-weight:700;color:#0f172a;margin-bottom:2px;">Ringkasan Data Aktif</div>' +
-      '<div style="display:flex;justify-content:space-between;"><span>Total Part</span><strong>' + slicerFiltered.length + '</strong></div>' +
-      '<div style="display:flex;justify-content:space-between;"><span>Supplier Unik</span><strong>' + uniqSup + '</strong></div>' +
-      '<div style="display:flex;justify-content:space-between;"><span>Design Code</span><strong>' + uniqDes + '</strong></div>' +
-      '<div style="display:flex;justify-content:space-between;"><span>Tracker / PIC</span><strong>' + uniqTrk + '</strong></div>' +
+        .join('') +
+      '</div>' +
+      '<div class="filter-summary-pills">' +
+      '<span>Supplier: <strong>' + uniqSup + '</strong></span>' +
+      '<span>Design: <strong>' + uniqDes + '</strong></span>' +
+      '<span>Tracker: <strong>' + uniqTrk + '</strong></span>' +
       '</div>';
 
     // Part Detail Modal
@@ -1298,13 +1300,17 @@
       el.onclick = function () { state.selectedPart = null; render(); };
     }
 
-    // Slicers
-    document.querySelectorAll('[data-toggle-slicer]').forEach(function (hdr) {
-      hdr.onclick = function () {
-        var k = hdr.getAttribute('data-toggle-slicer');
-        state.slicerCollapsed[k] = !state.slicerCollapsed[k];
+    // Horizontal Filter Bar Dropdowns
+    document.querySelectorAll('[data-toggle-dd]').forEach(function (btn) {
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        var k = btn.getAttribute('data-toggle-dd');
+        state.openFilterDropdown = state.openFilterDropdown === k ? null : k;
         render();
       };
+    });
+    document.querySelectorAll('[data-dd-popover]').forEach(function (pop) {
+      pop.onclick = function (e) { e.stopPropagation(); };
     });
     document.querySelectorAll('[data-clear-slicer]').forEach(function (btn) {
       btn.onclick = function (e) {
@@ -1315,6 +1321,7 @@
       };
     });
     document.querySelectorAll('[data-slicer-search]').forEach(function (inp) {
+      inp.onclick = function (e) { e.stopPropagation(); };
       inp.oninput = function (e) {
         var k = inp.getAttribute('data-slicer-search');
         state.slicerSearch[k] = e.target.value;
@@ -1325,6 +1332,7 @@
       };
     });
     document.querySelectorAll('[data-slicer-chk]').forEach(function (chk) {
+      chk.onclick = function (e) { e.stopPropagation(); };
       chk.onchange = function () {
         var k = chk.getAttribute('data-slicer-chk');
         var v = chk.getAttribute('data-slicer-val');
@@ -1437,6 +1445,14 @@
         render();
       });
   }
+
+  document.addEventListener('click', function () {
+    if (state.openFilterDropdown || state.openColPopover) {
+      state.openFilterDropdown = null;
+      state.openColPopover = null;
+      render();
+    }
+  });
 
   document.addEventListener('DOMContentLoaded', init);
 })();

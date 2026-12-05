@@ -65,69 +65,66 @@
 
         <main class="main-content" id="main-view">
           <div class="dashboard-body" id="dashboard-body">
-            <div class="analytics-top-row">
-              <div class="analytics-main-col">
-                <div id="hero-banner" class="hero-banner"></div>
-                <div id="active-filters-bar" class="active-filters-bar" style="display:none"></div>
+            <div id="hero-banner" class="hero-banner"></div>
 
-                <!-- Row 1: All 6 Pie/Donut Charts in 1 Compact Row -->
-                <div class="pies-row-6">
-                  <section class="card pie-card">
-                    <div class="card-header compact">
-                      <h2 class="card-title">STATUS PART</h2>
-                    </div>
-                    <div id="pie-status" class="pie-box"></div>
-                  </section>
+            <!-- Horizontal Compact Filter Bar (Full Width, Dropdown Popovers) -->
+            <section id="slicers-panel" class="filter-bar"></section>
 
-                  <section class="card pie-card">
-                    <div class="card-header compact">
-                      <h2 class="card-title">TOOLING ORDER</h2>
-                    </div>
-                    <div id="pie-tooling" class="pie-box"></div>
-                  </section>
+            <div id="active-filters-bar" class="active-filters-bar" style="display:none"></div>
 
-                  <section class="card pie-card">
-                    <div class="card-header compact">
-                      <h2 class="card-title">Drawing Type</h2>
-                    </div>
-                    <div id="pie-dwgtype" class="pie-box"></div>
-                  </section>
-
-                  <section class="card pie-card">
-                    <div class="card-header compact">
-                      <h2 class="card-title">F-DWG</h2>
-                    </div>
-                    <div id="pie-fdwg" class="pie-box"></div>
-                  </section>
-
-                  <section class="card pie-card">
-                    <div class="card-header compact">
-                      <h2 class="card-title">G-DWG</h2>
-                    </div>
-                    <div id="pie-gdwg" class="pie-box"></div>
-                  </section>
-
-                  <section class="card pie-card">
-                    <div class="card-header compact">
-                      <h2 class="card-title">RDDP (140)</h2>
-                    </div>
-                    <div id="pie-rddp" class="pie-box"></div>
-                  </section>
+            <!-- Row 1: All 6 Pie/Donut Charts Full Width -->
+            <div class="pies-row-6">
+              <section class="card pie-card">
+                <div class="card-header compact">
+                  <h2 class="card-title">STATUS PART</h2>
                 </div>
+                <div id="pie-status" class="pie-box"></div>
+              </section>
 
-                <!-- Row 2: Drawing Schedule Line Chart (100% Real Excel Dates) -->
-                <section class="card">
-                  <div class="card-header compact">
-                    <h2 class="card-title">Jadwal Rilis Drawing (F / G / H-DWG &amp; RDDP per Bulan)</h2>
-                    <span class="muted-note">Tanggal aktual &amp; plan Excel</span>
-                  </div>
-                  <div id="timeline-chart"></div>
-                </section>
-              </div>
+              <section class="card pie-card">
+                <div class="card-header compact">
+                  <h2 class="card-title">TOOLING ORDER</h2>
+                </div>
+                <div id="pie-tooling" class="pie-box"></div>
+              </section>
 
-              <!-- Right Slicers Panel -->
-              <aside id="slicers-panel" class="slicers-panel"></aside>
+              <section class="card pie-card">
+                <div class="card-header compact">
+                  <h2 class="card-title">Drawing Type</h2>
+                </div>
+                <div id="pie-dwgtype" class="pie-box"></div>
+              </section>
+
+              <section class="card pie-card">
+                <div class="card-header compact">
+                  <h2 class="card-title">F-DWG</h2>
+                </div>
+                <div id="pie-fdwg" class="pie-box"></div>
+              </section>
+
+              <section class="card pie-card">
+                <div class="card-header compact">
+                  <h2 class="card-title">G-DWG</h2>
+                </div>
+                <div id="pie-gdwg" class="pie-box"></div>
+              </section>
+
+              <section class="card pie-card">
+                <div class="card-header compact">
+                  <h2 class="card-title">RDDP (140)</h2>
+                </div>
+                <div id="pie-rddp" class="pie-box"></div>
+              </section>
             </div>
+
+            <!-- Row 2: Full-Width Drawing Schedule Line Chart (Same Width as List Table Below) -->
+            <section class="card">
+              <div class="card-header compact">
+                <h2 class="card-title">Jadwal Rilis Drawing (F / G / H-DWG &amp; RDDP per Bulan)</h2>
+                <span class="muted-note">Tanggal aktual &amp; plan Excel</span>
+              </div>
+              <div id="timeline-chart"></div>
+            </section>
 
             <!-- Full-Width Bottom Excel List Table -->
             <section id="table-section" class="card"></section>
