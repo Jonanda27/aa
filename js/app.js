@@ -78,6 +78,13 @@
       .replace(/"/g, '&quot;');
   }
 
+  function getDisplayFileName(entry) {
+    if (!entry) return '-';
+    if (entry.id === 'default-d91n-project') return 'D91N supplier production preparation';
+    if (entry.id === 'default-d91n-sample') return 'D91N supplier production preparation (MoM)';
+    return entry.fileName;
+  }
+
   function getActiveEntry() {
     for (var i = 0; i < state.history.length; i++) {
       if (state.history[i].id === state.activeEntryId) return state.history[i];
@@ -626,9 +633,9 @@
 
     actionsEl.innerHTML =
       '<span class="active-file-pill" title="' +
-      escHtml(entry ? entry.fileName : '') +
+      escHtml(getDisplayFileName(entry)) +
       '">📄 ' +
-      escHtml(entry ? entry.fileName : '-') +
+      escHtml(getDisplayFileName(entry)) +
       '</span>' +
       (entry && entry.sheets.length > 1
         ? '<select id="sheet-select" class="sheet-select" title="Pilih Sheet">' +
@@ -1117,7 +1124,7 @@
             return (
               '<div class="history-item ' + (isActive ? 'active' : '') + '">' +
               '<div style="display:flex;justify-content:space-between;gap:8px;">' +
-              '<strong>📄 ' + escHtml(item.fileName) + '</strong>' +
+              '<strong>📄 ' + escHtml(getDisplayFileName(item)) + '</strong>' +
               (isActive
                 ? '<span style="background:#0f766e;color:#fff;font-size:10px;padding:1px 6px;border-radius:3px;">Aktif</span>'
                 : '') +
