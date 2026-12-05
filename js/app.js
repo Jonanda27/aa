@@ -449,8 +449,8 @@
             type: 'line',
             smooth: 0.15,
             symbolSize: 7,
-            itemStyle: { color: '#EB0A1E' },
-            areaStyle: { color: 'rgba(235,10,30,0.08)' },
+            itemStyle: { color: '#1d4ed8' },
+            areaStyle: { color: 'rgba(29,78,216,0.08)' },
             data: sortedKeys.map(function (k) { return monthMap[k].f; }),
           },
           {
@@ -458,7 +458,7 @@
             type: 'line',
             smooth: 0.15,
             symbolSize: 7,
-            itemStyle: { color: '#0F172A' },
+            itemStyle: { color: '#06b6d4' },
             data: sortedKeys.map(function (k) { return monthMap[k].g; }),
           },
           {
@@ -466,7 +466,7 @@
             type: 'line',
             smooth: 0.15,
             symbolSize: 7,
-            itemStyle: { color: '#475569' },
+            itemStyle: { color: '#8b5cf6' },
             data: sortedKeys.map(function (k) { return monthMap[k].h; }),
           },
           {
@@ -474,7 +474,7 @@
             type: 'line',
             smooth: 0.15,
             symbolSize: 7,
-            itemStyle: { color: '#94A3B8' },
+            itemStyle: { color: '#10b981' },
             data: sortedKeys.map(function (k) { return monthMap[k].rddp; }),
           },
         ],
