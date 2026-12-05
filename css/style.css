@@ -60,15 +60,18 @@ a:hover {
 .sidebar {
   width: 256px;
   flex: none;
-  align-self: flex-start;
+  align-self: stretch;
+  min-height: 100vh;
   background: linear-gradient(180deg, #f4f5f7, #eceef1);
   border-right: 1px solid #e3e5e9;
   transition: width 0.2s;
-  position: sticky;
-  top: 0;
-  height: 100vh;
   z-index: 20;
   user-select: none;
+}
+
+.sidebar-sticky {
+  position: sticky;
+  top: 0;
 }
 
 .sidebar svg {
@@ -615,7 +618,7 @@ a:hover {
 
 .donut-box {
   width: 100%;
-  height: 265px;
+  height: 295px;
 }
 
 /* Table Section */
@@ -629,7 +632,7 @@ a:hover {
 }
 
 .search-input {
-  width: 280px;
+  width: 320px;
   max-width: 100%;
   padding: 6px 10px;
   font-size: 12px;

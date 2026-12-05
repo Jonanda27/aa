@@ -304,7 +304,7 @@
         name: item.name,
         type: 'bar',
         stack: 'total',
-        barWidth: 44,
+        barWidth: 34,
         itemStyle: {
           color: item.color,
           borderColor: '#1F2937',
@@ -342,7 +342,7 @@
       name: '__total__',
       type: 'bar',
       stack: 'total',
-      barWidth: 44,
+      barWidth: 34,
       silent: true,
       tooltip: { show: false },
       itemStyle: { color: 'transparent', borderWidth: 0 },
@@ -396,13 +396,25 @@
             );
           },
         },
-        grid: { left: 44, right: 16, top: 28, bottom: 42 },
+        grid: { left: 42, right: 14, top: 28, bottom: 50 },
         xAxis: {
           type: 'category',
           data: categories,
           axisLine: { lineStyle: { color: '#D2D0CE' } },
           axisTick: { show: false },
-          axisLabel: { color: '#252423', fontWeight: 600, fontSize: 11, interval: 0 },
+          axisLabel: {
+            color: '#252423',
+            fontWeight: 600,
+            fontSize: 11,
+            interval: 0,
+            lineHeight: 14,
+            formatter: function (val) {
+              if (val === 'STATUS PART') return 'STATUS\nPART';
+              if (val === 'TOOLING ORDER') return 'TOOLING\nORDER';
+              if (val === 'Drawing Type') return 'Drawing\nType';
+              return val;
+            },
+          },
         },
         yAxis: {
           type: 'value',
@@ -536,23 +548,41 @@
 
     state[instanceKey].setOption(
       {
+        title: {
+          text: String(parts.length),
+          subtext: 'Parts',
+          left: 'center',
+          top: '31%',
+          itemGap: 2,
+          textStyle: { fontSize: 20, fontWeight: 800, color: '#111418' },
+          subtextStyle: { fontSize: 11, color: '#5f6670' },
+        },
         tooltip: {
           trigger: 'item',
           formatter: '{b}: <strong>{c}</strong> ({d}%)',
+        },
+        legend: {
+          bottom: 0,
+          left: 'center',
+          itemWidth: 10,
+          itemHeight: 10,
+          itemGap: 8,
+          textStyle: { fontSize: 11, color: '#323130' },
+          formatter: function (name) {
+            var found = data.find(function (d) { return d.name === name; });
+            return found ? name + ' (' + found.value + ')' : name;
+          },
         },
         series: [
           {
             name: categoryName,
             type: 'pie',
-            radius: ['48%', '74%'],
-            center: ['50%', '50%'],
+            radius: ['42%', '65%'],
+            center: ['50%', '39%'],
             avoidLabelOverlap: true,
             itemStyle: { borderColor: '#fff', borderWidth: 2 },
-            label: {
-              show: true,
-              fontSize: 11,
-              formatter: '{b}\n{c} ({d}%)',
-            },
+            label: { show: false },
+            labelLine: { show: false },
             data: data,
           },
         ],
@@ -633,6 +663,7 @@
         },
         yAxis: {
           type: 'value',
+          min: 0,
           minInterval: 1,
           splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
           axisLabel: { fontSize: 11, color: '#64748b' },
@@ -641,7 +672,7 @@
           {
             name: 'F-DWG',
             type: 'line',
-            smooth: true,
+            smooth: 0.15,
             symbolSize: 7,
             itemStyle: { color: '#1d4ed8' },
             areaStyle: { color: 'rgba(29,78,216,0.08)' },
@@ -650,7 +681,7 @@
           {
             name: 'G-DWG',
             type: 'line',
-            smooth: true,
+            smooth: 0.15,
             symbolSize: 7,
             itemStyle: { color: '#06b6d4' },
             data: sortedKeys.map(function (k) { return monthMap[k].g; }),
@@ -658,7 +689,7 @@
           {
             name: 'H-DWG',
             type: 'line',
-            smooth: true,
+            smooth: 0.15,
             symbolSize: 7,
             itemStyle: { color: '#8b5cf6' },
             data: sortedKeys.map(function (k) { return monthMap[k].h; }),
@@ -666,7 +697,7 @@
           {
             name: 'RDDP',
             type: 'line',
-            smooth: true,
+            smooth: 0.15,
             symbolSize: 7,
             itemStyle: { color: '#10b981' },
             data: sortedKeys.map(function (k) { return monthMap[k].rddp; }),
@@ -1143,7 +1174,7 @@
       '</div>' +
       '<input id="table-search-input" class="search-input" type="text" value="' +
       escHtml(state.tableSearch) +
-      '" placeholder="Cari PART NO, PROTO, PART NAME, SUPPLIER..." />' +
+      '" placeholder="Cari Part No, Proto, Nama, Supplier..." />' +
       '</div>' +
       concernHtml +
       '<div class="table-scroll"><table class="excel-table"><thead>' +
@@ -1231,6 +1262,18 @@
           );
         })
         .join('');
+
+    var uniqSup = buildSlicerOptions(slicerFiltered, function (p) { return p.supplierCode; }).length;
+    var uniqDes = buildSlicerOptions(slicerFiltered, function (p) { return p.designCode; }).filter(function (o) { return o.value !== '-'; }).length;
+    var uniqTrk = buildSlicerOptions(slicerFiltered, function (p) { return p.specialist; }).length;
+    slicersEl.innerHTML +=
+      '<div style="margin-top:6px;padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;font-size:11px;color:#475569;display:grid;gap:4px;">' +
+      '<div style="font-weight:700;color:#0f172a;margin-bottom:2px;">Ringkasan Data Aktif</div>' +
+      '<div style="display:flex;justify-content:space-between;"><span>Total Part</span><strong>' + slicerFiltered.length + '</strong></div>' +
+      '<div style="display:flex;justify-content:space-between;"><span>Supplier Unik</span><strong>' + uniqSup + '</strong></div>' +
+      '<div style="display:flex;justify-content:space-between;"><span>Design Code</span><strong>' + uniqDes + '</strong></div>' +
+      '<div style="display:flex;justify-content:space-between;"><span>Tracker / PIC</span><strong>' + uniqTrk + '</strong></div>' +
+      '</div>';
 
     // Part Detail Modal
     var modalRoot = document.getElementById('modal-root');
