@@ -58,7 +58,7 @@ a:hover {
 }
 
 .sidebar {
-  width: 256px;
+  width: 196px;
   flex: none;
   align-self: stretch;
   min-height: 100vh;
@@ -75,8 +75,8 @@ a:hover {
 }
 
 .sidebar svg {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -88,32 +88,32 @@ a:hover {
 .logo {
   display: flex;
   align-items: center;
-  padding: 20px 14px 30px 26px;
+  padding: 14px 10px 18px 16px;
   position: relative;
-  min-height: 92px;
+  min-height: 68px;
 }
 
 .wm b {
   display: block;
   color: var(--red);
-  font-size: 27px;
-  letter-spacing: 1px;
+  font-size: 21px;
+  letter-spacing: 0.8px;
   line-height: 1;
   font-weight: 800;
 }
 
 .wm span {
   display: block;
-  font-size: 15px;
-  letter-spacing: 3px;
+  font-size: 11px;
+  letter-spacing: 2.2px;
   font-weight: 700;
-  margin-top: 4px;
+  margin-top: 3px;
   color: var(--ink);
 }
 
 .collapse {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: 1px solid var(--line);
   background: #ffffff;
@@ -121,35 +121,35 @@ a:hover {
   place-items: center;
   cursor: pointer;
   position: absolute;
-  right: -16px;
-  top: 26px;
+  right: -14px;
+  top: 20px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   color: var(--ink);
 }
 
 .collapse svg {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
 }
 
 .navlabel {
-  font-size: 11px;
-  letter-spacing: 1.5px;
+  font-size: 10px;
+  letter-spacing: 1.3px;
   color: var(--muted);
   font-weight: 700;
-  padding: 0 26px 8px;
+  padding: 0 16px 6px;
 }
 
 .nav a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 18px 14px 21px;
+  gap: 9px;
+  padding: 10px 10px 10px 13px;
   color: var(--ink);
   font-weight: 600;
-  border-left: 5px solid transparent;
-  margin-bottom: 4px;
-  font-size: 14px;
+  border-left: 4px solid transparent;
+  margin-bottom: 2px;
+  font-size: 12.5px;
 }
 
 .nav a:hover {
@@ -165,17 +165,17 @@ a:hover {
 
 .soon {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--muted);
   border: 1px solid #c4c9d0;
   border-radius: 10px;
-  padding: 0 7px;
+  padding: 0 5px;
   font-style: normal;
 }
 
 .sidebar.mini {
-  width: 76px;
+  width: 62px;
 }
 .sidebar.mini .wm span,
 .sidebar.mini .nav span,
