@@ -952,7 +952,7 @@
     tableCard.innerHTML =
       '<div class="table-controls">' +
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-      '<h2 class="card-title" style="text-decoration:underline;text-decoration-color:#0d9488;text-underline-offset:4px;">List :</h2>' +
+      '<h2 class="card-title" style="text-decoration:underline;text-decoration-color:#eb0a1e;text-underline-offset:4px;">List :</h2>' +
       '<span style="font-size:12px;color:#475569;">Menampilkan <strong>' +
       tableRows.length +
       '</strong> dari ' +

@@ -403,13 +403,13 @@ a:hover {
   flex-direction: column;
 }
 
-/* Hero Banner: Deep Navy -> Toyota Red */
+/* Hero Banner: Bright Red Gradient */
 .hero-banner {
-  background: linear-gradient(90deg, #0f172a 0%, #1e293b 62%, #eb0a1e 100%);
+  background: linear-gradient(90deg, #eb0a1e 0%, #f43f5e 55%, #fb7185 100%);
   color: #ffffff;
   padding: 7px 16px;
   border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+  box-shadow: 0 2px 8px rgba(235, 10, 30, 0.2);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -706,20 +706,20 @@ a:hover {
 }
 
 .excel-table tr.group-row th {
-  background: var(--navy-2);
+  background: linear-gradient(90deg, #eb0a1e 0%, #f43f5e 100%);
   color: #ffffff;
-  border-bottom: 1px solid #334155;
-  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid #e11d48;
+  border-right: 1px solid rgba(255, 255, 255, 0.28);
   padding: 4px 8px;
   text-align: center;
   white-space: nowrap;
 }
 
 .excel-table tr.col-row th {
-  background: #e2e8f0;
-  color: var(--navy);
-  border-bottom: 1px solid #cbd5e1;
-  border-right: 1px solid #cbd5e1;
+  background: #fff1f2;
+  color: #881337;
+  border-bottom: 1px solid #fecdd3;
+  border-right: 1px solid #fecdd3;
   padding: 6px 8px;
   white-space: nowrap;
   position: relative;
