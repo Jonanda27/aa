@@ -9,25 +9,25 @@
   ];
 
   var PALETTE = [
-    '#0F172A', '#EB0A1E', '#334155', '#64748B', '#94A3B8',
-    '#B91C1C', '#1E3A8A', '#475569', '#DC2626', '#CBD5E1',
+    '#2563EB', '#EB0A1E', '#0EA5E9', '#F59E0B', '#10B981',
+    '#8B5CF6', '#F97316', '#EC4899', '#14B8A6', '#CBD5E1',
   ];
   var FIXED_COLORS = {
-    New: '#0F172A',
-    SENT: '#1E293B',
-    Received: '#1E293B',
+    New: '#2563EB',
+    SENT: '#0EA5E9',
+    Received: '#0EA5E9',
     PREPARED: '#EB0A1E',
-    REVISED: '#B91C1C',
-    BUYER: '#64748B',
-    CHECK: '#94A3B8',
-    'T-DWG': '#0F172A',
-    'DMC Drawing': '#0F172A',
-    'Toyota DRW': '#0F172A',
+    REVISED: '#F59E0B',
+    BUYER: '#F97316',
+    CHECK: '#F59E0B',
+    'T-DWG': '#2563EB',
+    'DMC Drawing': '#2563EB',
+    'Toyota DRW': '#2563EB',
     RDDP: '#EB0A1E',
-    Actual: '#0F172A',
-    'Plan / CO': '#475569',
-    'FLAG 2': '#64748B',
-    DISUSE: '#DC2626',
+    Actual: '#10B981',
+    'Plan / CO': '#0EA5E9',
+    'FLAG 2': '#8B5CF6',
+    DISUSE: '#EB0A1E',
     'Kosong (-)': '#CBD5E1',
   };
   var LIGHT_COLORS = { '#F59E0B': 1, '#EAB308': 1, '#84CC16': 1, '#FB923C': 1 };
