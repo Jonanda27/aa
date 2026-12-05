@@ -977,6 +977,9 @@ a:hover {
   .analytics-top-row {
     flex-direction: column;
   }
+  .analytics-main-col {
+    width: 100%;
+  }
   .slicers-panel {
     width: 100%;
     display: grid;
@@ -1083,7 +1086,7 @@ a:hover {
     font-size: 14px;
   }
   .pies-row-6 {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
   .pie-box {
     height: 118px;
@@ -1096,7 +1099,10 @@ a:hover {
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
+  .pies-row-6 {
+    grid-template-columns: repeat(2, 1fr);
+  }
   .user {
     display: none;
   }
