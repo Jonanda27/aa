@@ -441,23 +441,29 @@
     var chart = getOrInitChart(elId);
     if (!chart) return;
 
-    var monthMap = {};
+    var dateMap = {};
     function addDate(dateStr, key) {
       if (!dateStr) return;
       var dt = new Date(dateStr);
       if (Number.isNaN(dt.getTime())) return;
-      var ym =
+      var ymd =
         dt.getFullYear() +
         '-' +
-        String(dt.getMonth() + 1).padStart(2, '0');
-      if (!monthMap[ym]) {
-        monthMap[ym] = {
-          label: dt.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+        String(dt.getMonth() + 1).padStart(2, '0') +
+        '-' +
+        String(dt.getDate()).padStart(2, '0');
+      if (!dateMap[ymd]) {
+        dateMap[ymd] = {
+          label: dt.toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: '2-digit',
+          }),
           plan: 0,
           actual: 0,
         };
       }
-      monthMap[ym][key] += 1;
+      dateMap[ymd][key] += 1;
     }
 
     parts.forEach(function (p) {
@@ -465,8 +471,8 @@
       addDate(getActual(p), 'actual');
     });
 
-    var sortedKeys = Object.keys(monthMap).sort();
-    var labels = sortedKeys.map(function (k) { return monthMap[k].label; });
+    var sortedKeys = Object.keys(dateMap).sort();
+    var labels = sortedKeys.map(function (k) { return dateMap[k].label; });
 
     chart.setOption(
       {
@@ -478,11 +484,15 @@
           itemHeight: 8,
           textStyle: { fontSize: 10, color: '#334155' },
         },
-        grid: { left: 36, right: 12, top: 24, bottom: 22 },
+        grid: { left: 36, right: 12, top: 24, bottom: 30 },
         xAxis: {
           type: 'category',
           data: labels.length ? labels : ['Belum ada tanggal'],
-          axisLabel: { fontSize: 10, color: '#64748b' },
+          axisLabel: {
+            fontSize: 9,
+            color: '#64748b',
+            rotate: labels.length > 6 ? 25 : 0,
+          },
         },
         yAxis: {
           type: 'value',
@@ -499,7 +509,7 @@
             symbolSize: 6,
             itemStyle: { color: '#1d4ed8' },
             areaStyle: { color: 'rgba(29,78,216,0.08)' },
-            data: sortedKeys.map(function (k) { return monthMap[k].plan; }),
+            data: sortedKeys.map(function (k) { return dateMap[k].plan; }),
           },
           {
             name: 'Actual',
@@ -508,7 +518,7 @@
             symbolSize: 6,
             itemStyle: { color: '#10b981' },
             areaStyle: { color: 'rgba(16,185,129,0.08)' },
-            data: sortedKeys.map(function (k) { return monthMap[k].actual; }),
+            data: sortedKeys.map(function (k) { return dateMap[k].actual; }),
           },
         ],
       },
