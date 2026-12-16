@@ -484,7 +484,7 @@
           itemHeight: 8,
           textStyle: { fontSize: 10, color: '#334155' },
         },
-        grid: { left: 36, right: 12, top: 24, bottom: 30 },
+        grid: { left: 36, right: 14, top: 30, bottom: 30 },
         xAxis: {
           type: 'category',
           data: labels.length ? labels : ['Belum ada tanggal'],
@@ -497,6 +497,9 @@
         yAxis: {
           type: 'value',
           min: 0,
+          max: function (val) {
+            return val.max > 0 ? Math.ceil(val.max * 1.18) : 10;
+          },
           minInterval: 1,
           splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
           axisLabel: { fontSize: 10, color: '#64748b' },
@@ -509,6 +512,18 @@
             symbolSize: 6,
             itemStyle: { color: '#1d4ed8' },
             areaStyle: { color: 'rgba(29,78,216,0.08)' },
+            label: {
+              show: true,
+              position: 'top',
+              distance: 3,
+              fontSize: 10,
+              fontWeight: 700,
+              color: '#1e3a8a',
+              formatter: function (p) {
+                return Number(p.value) > 0 ? String(p.value) : '';
+              },
+            },
+            labelLayout: { hideOverlap: true },
             data: sortedKeys.map(function (k) { return dateMap[k].plan; }),
           },
           {
@@ -518,6 +533,18 @@
             symbolSize: 6,
             itemStyle: { color: '#10b981' },
             areaStyle: { color: 'rgba(16,185,129,0.08)' },
+            label: {
+              show: true,
+              position: 'top',
+              distance: 3,
+              fontSize: 10,
+              fontWeight: 700,
+              color: '#047857',
+              formatter: function (p) {
+                return Number(p.value) > 0 ? String(p.value) : '';
+              },
+            },
+            labelLayout: { hideOverlap: true },
             data: sortedKeys.map(function (k) { return dateMap[k].actual; }),
           },
         ],
