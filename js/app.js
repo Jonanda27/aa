@@ -317,7 +317,50 @@
         },
         tooltip: {
           trigger: 'item',
-          formatter: '{b}: <strong>{c}</strong> ({d}%)',
+          appendToBody: true,
+          confine: true,
+          backgroundColor: '#ffffff',
+          borderColor: '#cbd5e1',
+          borderWidth: 1,
+          padding: [8, 10],
+          textStyle: { color: '#0f172a', fontSize: 11 },
+          formatter: function (params) {
+            var total = parts.length || 1;
+            var rowsHtml = data
+              .map(function (d) {
+                var pct = ((d.value / total) * 100).toFixed(1);
+                var isHovered = params && params.name === d.name;
+                return (
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:2px 4px;border-radius:3px;' +
+                  (isHovered ? 'background:#fdecee;font-weight:700;' : '') +
+                  '">' +
+                  '<span style="display:flex;align-items:center;gap:6px;">' +
+                  '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' +
+                  d.itemStyle.color +
+                  ';"></span>' +
+                  escHtml(d.name) +
+                  '</span>' +
+                  '<span style="font-variant-numeric:tabular-nums;"><strong>' +
+                  d.value +
+                  '</strong> <span style="color:#64748b;">(' +
+                  pct +
+                  '%)</span></span>' +
+                  '</div>'
+                );
+              })
+              .join('');
+            return (
+              '<div style="min-width:170px;">' +
+              '<div style="font-weight:800;font-size:12px;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;gap:12px;">' +
+              '<span>' +
+              escHtml(categoryName) +
+              '</span><span style="color:#64748b;">' +
+              parts.length +
+              ' Parts</span></div>' +
+              rowsHtml +
+              '</div>'
+            );
+          },
         },
         series: [
           {
