@@ -397,10 +397,25 @@ a:hover {
   gap: 8px;
 }
 
-.analytics-main-col > section.card:last-child {
+.analytics-main-col > .timeline-grid-4 {
   flex: 1;
+}
+
+.timeline-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.timeline-grid-4 > section.card {
   display: flex;
   flex-direction: column;
+}
+
+.timeline-box {
+  width: 100%;
+  flex: 1;
+  min-height: 135px;
 }
 
 /* Hero Banner: Deep Red */
@@ -944,6 +959,9 @@ a:hover {
 }
 
 @media (max-width: 768px) {
+  .timeline-grid-4 {
+    grid-template-columns: 1fr;
+  }
   .shell {
     flex-direction: column;
   }

@@ -115,14 +115,36 @@
                   </section>
                 </div>
 
-                <!-- Row 2: Drawing Schedule Line Chart (Stretched Flush with Right Filter Panel) -->
-                <section class="card">
-                  <div class="card-header compact">
-                    <h2 class="card-title">Jadwal Rilis Drawing (F / G / H-DWG &amp; RDDP per Bulan)</h2>
-                    <span class="muted-note">Tanggal aktual &amp; plan Excel</span>
-                  </div>
-                  <div id="timeline-chart"></div>
-                </section>
+                <!-- Row 2: 4 Separate Plan vs Actual Drawing Charts (F, G, H-DWG & RDDP) -->
+                <div class="timeline-grid-4">
+                  <section class="card">
+                    <div class="card-header compact">
+                      <h2 class="card-title">F-DWG (Plan vs Actual)</h2>
+                    </div>
+                    <div id="timeline-fdwg" class="timeline-box"></div>
+                  </section>
+
+                  <section class="card">
+                    <div class="card-header compact">
+                      <h2 class="card-title">G-DWG (Plan vs Actual)</h2>
+                    </div>
+                    <div id="timeline-gdwg" class="timeline-box"></div>
+                  </section>
+
+                  <section class="card">
+                    <div class="card-header compact">
+                      <h2 class="card-title">H-DWG (Plan vs Actual)</h2>
+                    </div>
+                    <div id="timeline-hdwg" class="timeline-box"></div>
+                  </section>
+
+                  <section class="card">
+                    <div class="card-header compact">
+                      <h2 class="card-title">RDDP (Plan vs Actual)</h2>
+                    </div>
+                    <div id="timeline-rddp" class="timeline-box"></div>
+                  </section>
+                </div>
               </div>
 
               <!-- Right Slicers Panel -->

@@ -437,12 +437,12 @@
     });
   }
 
-  function renderTimelineChart(parts) {
-    var chart = getOrInitChart('timeline-chart');
+  function renderPlanActualTimeline(elId, parts, getPlan, getActual) {
+    var chart = getOrInitChart(elId);
     if (!chart) return;
 
     var monthMap = {};
-    function addDate(dateStr, seriesKey) {
+    function addDate(dateStr, key) {
       if (!dateStr) return;
       var dt = new Date(dateStr);
       if (Number.isNaN(dt.getTime())) return;
@@ -453,20 +453,16 @@
       if (!monthMap[ym]) {
         monthMap[ym] = {
           label: dt.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
-          f: 0,
-          g: 0,
-          h: 0,
-          rddp: 0,
+          plan: 0,
+          actual: 0,
         };
       }
-      monthMap[ym][seriesKey] += 1;
+      monthMap[ym][key] += 1;
     }
 
     parts.forEach(function (p) {
-      addDate(p.dwgFActual || p.dwgFPlan, 'f');
-      addDate(p.dwgGActual || p.dwgGPlan, 'g');
-      addDate(p.dwgHActual || p.dwgHPlan, 'h');
-      addDate(p.rddpActual || p.rddpPlan, 'rddp');
+      addDate(getPlan(p), 'plan');
+      addDate(getActual(p), 'actual');
     });
 
     var sortedKeys = Object.keys(monthMap).sort();
@@ -477,55 +473,42 @@
         tooltip: { trigger: 'axis' },
         legend: {
           top: 0,
-          right: 8,
-          textStyle: { fontSize: 11 },
+          right: 4,
+          itemWidth: 12,
+          itemHeight: 8,
+          textStyle: { fontSize: 10, color: '#334155' },
         },
-        grid: { left: 40, right: 16, top: 30, bottom: 26 },
+        grid: { left: 36, right: 12, top: 24, bottom: 22 },
         xAxis: {
           type: 'category',
-          data: labels.length ? labels : ['Tidak ada tanggal'],
-          axisLabel: { fontSize: 11, color: '#64748b' },
+          data: labels.length ? labels : ['Belum ada tanggal'],
+          axisLabel: { fontSize: 10, color: '#64748b' },
         },
         yAxis: {
           type: 'value',
           min: 0,
           minInterval: 1,
           splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } },
-          axisLabel: { fontSize: 11, color: '#64748b' },
+          axisLabel: { fontSize: 10, color: '#64748b' },
         },
         series: [
           {
-            name: 'F-DWG',
+            name: 'Plan',
             type: 'line',
             smooth: 0.15,
-            symbolSize: 7,
+            symbolSize: 6,
             itemStyle: { color: '#1d4ed8' },
             areaStyle: { color: 'rgba(29,78,216,0.08)' },
-            data: sortedKeys.map(function (k) { return monthMap[k].f; }),
+            data: sortedKeys.map(function (k) { return monthMap[k].plan; }),
           },
           {
-            name: 'G-DWG',
+            name: 'Actual',
             type: 'line',
             smooth: 0.15,
-            symbolSize: 7,
-            itemStyle: { color: '#06b6d4' },
-            data: sortedKeys.map(function (k) { return monthMap[k].g; }),
-          },
-          {
-            name: 'H-DWG',
-            type: 'line',
-            smooth: 0.15,
-            symbolSize: 7,
-            itemStyle: { color: '#8b5cf6' },
-            data: sortedKeys.map(function (k) { return monthMap[k].h; }),
-          },
-          {
-            name: 'RDDP',
-            type: 'line',
-            smooth: 0.15,
-            symbolSize: 7,
+            symbolSize: 6,
             itemStyle: { color: '#10b981' },
-            data: sortedKeys.map(function (k) { return monthMap[k].rddp; }),
+            areaStyle: { color: 'rgba(16,185,129,0.08)' },
+            data: sortedKeys.map(function (k) { return monthMap[k].actual; }),
           },
         ],
       },
@@ -826,7 +809,11 @@
     renderDonut('pie-fdwg', 'F-DWG', slicerFiltered, function (p) { return classify(p.dwgFPlan, p.dwgFActual); });
     renderDonut('pie-gdwg', 'G-DWG', slicerFiltered, function (p) { return classify(p.dwgGPlan, p.dwgGActual); });
     renderDonut('pie-rddp', 'RDDP', rddpParts, function (p) { return classify(p.rddpPlan, p.rddpActual); });
-    renderTimelineChart(slicerFiltered);
+
+    renderPlanActualTimeline('timeline-fdwg', slicerFiltered, function (p) { return p.dwgFPlan; }, function (p) { return p.dwgFActual; });
+    renderPlanActualTimeline('timeline-gdwg', slicerFiltered, function (p) { return p.dwgGPlan; }, function (p) { return p.dwgGActual; });
+    renderPlanActualTimeline('timeline-hdwg', slicerFiltered, function (p) { return p.dwgHPlan; }, function (p) { return p.dwgHActual; });
+    renderPlanActualTimeline('timeline-rddp', rddpParts, function (p) { return p.rddpPlan; }, function (p) { return p.rddpActual; });
     setTimeout(resizeAllCharts, 0);
 
     // Table Section
